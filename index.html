@@ -468,6 +468,7 @@
         let searchQuery = '';
         let sortState = { key: 'playtimeHours', dir: 'desc' };
         let serverOnline = { current: 2, max: 100 };
+        let activeApiUrl = '';
 
         /* ============================
            2. Вспомогательные функции
@@ -511,18 +512,18 @@
                 </svg>
             `;
         }
-
-        // Голова скина Minecraft по нику с фолбэком на SVG-аватар (для оффлайн/кастомных ников)
+        // Голова скина Minecraft по нику: сначала через прокси API (кэш на сервере), затем фолбэк на SVG
         function createPlayerHead(name, color, sizeClass = 'w-11 h-11', pixelSize = 64) {
             const safeName = escapeHtml(name || 'MC');
             const encoded = encodeURIComponent(name || 'Steve');
-            const headUrl = `https://mc-heads.net/avatar/${encoded}/${pixelSize}`;
-            const fallbackUrl1 = `https://minotar.net/helm/${encoded}/${pixelSize}`;
-            const fallbackUrl2 = `https://crafthead.net/avatar/${encoded}/${pixelSize}`;
+            const baseUrl = (activeApiUrl || DEFAULT_API_URL).replace(/\/v1\/players\/?$/, '');
+            const proxyUrl = `${baseUrl}/v1/avatar/${encoded}?size=${pixelSize}`;
+            const fallbackUrl1 = `https://mc-heads.net/avatar/${encoded}/${pixelSize}`;
+            const fallbackUrl2 = `https://minotar.net/helm/${encoded}/${pixelSize}`;
             return `
                 <div class="relative ${sizeClass} rounded-xl shrink-0 overflow-hidden shadow-md bg-black/30 border border-white/10">
                     <img
-                        src="${headUrl}"
+                        src="${proxyUrl}"
                         data-fallbacks="${fallbackUrl1}|${fallbackUrl2}"
                         alt="Скин ${safeName}"
                         loading="lazy"
@@ -1053,7 +1054,7 @@
 
             // Используем сохранённый URL API или вшитый адрес по умолчанию
             const savedApiUrl = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_URL;
-            let activeApiUrl = savedApiUrl || '';
+            activeApiUrl = savedApiUrl || '';
 
             const syncLiveStats = async (url, notifyOnSuccess = false) => {
                 if (!url) return false;
