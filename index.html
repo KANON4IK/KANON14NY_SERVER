@@ -421,6 +421,7 @@
 
         const STORAGE_THEME_KEY = 'mc_stats_theme_v1';
         const STORAGE_API_KEY = 'mc_stats_api_url_v1';
+        const DEFAULT_API_URL = 'https://narrow-norfolk-baptist-historic.trycloudflare.com/v1/players';
 
         let currentTheme = loadTheme();
         let players = [...DEMO_PLAYERS];
@@ -949,8 +950,8 @@
             renderPlayers();
             initLightningBackground();
 
-            // Проверяем, был ли сохранён URL API
-            const savedApiUrl = localStorage.getItem(STORAGE_API_KEY);
+            // Используем сохранённый URL API или вшитый адрес по умолчанию
+            const savedApiUrl = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_URL;
             if (savedApiUrl) {
                 document.getElementById('api-url-input').value = savedApiUrl;
                 fetchPlanData(savedApiUrl)
