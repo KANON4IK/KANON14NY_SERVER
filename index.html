@@ -858,6 +858,35 @@
         /* ============================
            5. Подключение к Plan API
            ============================ */
+        // Убирает HTML-теги (например, <a class="link">Nick</a>) из ответов Plan API
+        function stripHtml(value) {
+            if (value === null || value === undefined) return '';
+            const div = document.createElement('div');
+            div.innerHTML = String(value);
+            return (div.textContent || div.innerText || '').trim();
+        }
+
+        // Преобразует время из Plan API (строка "12h 30m" или миллисекунды) в часы
+        function parsePlanPlaytime(raw) {
+            if (typeof raw === 'number' && !Number.isNaN(raw)) {
+                return raw > 10000 ? raw / 3600000 : raw;
+            }
+            const text = stripHtml(raw);
+            if (!text) return 0;
+            if (!Number.isNaN(Number(text))) {
+                const num = Number(text);
+                return num > 10000 ? num / 3600000 : num;
+            }
+            let hours = 0;
+            const dMatch = text.match(/(\d+)\s*[dд]/i);
+            const hMatch = text.match(/(\d+)\s*[hч]/i);
+            const mMatch = text.match(/(\d+)\s*[mм]/i);
+            if (dMatch) hours += Number(dMatch[1]) * 24;
+            if (hMatch) hours += Number(hMatch[1]);
+            if (mMatch) hours += Number(mMatch[1]) / 60;
+            return hours;
+        }
+
         async function fetchPlanData(url) {
             const response = await fetch(url);
             if (!response.ok) {
@@ -870,15 +899,19 @@
                 throw new Error('API вернул пустой список игроков.');
             }
 
-            return list.map(item => ({
-                name: item.name || item.username || item.player || 'Unknown',
-                mobKills: Number(item.mobKills ?? item.mob_kills ?? item.mobs ?? 0),
-                playerKills: Number(item.playerKills ?? item.player_kills ?? item.kills ?? 0),
-                deaths: Number(item.deaths ?? 0),
-                playtimeHours: Number(item.playtimeHours ?? item.playtime_hours ?? (item.playtimeMs ? item.playtimeMs / 3600000 : 0)),
-                blocksMined: Number(item.blocksMined ?? item.blocks_mined ?? item.mined ?? 0),
-                color: stringToColor(item.name || item.username || 'Player')
-            }));
+            return list.map(item => {
+                const cleanName = stripHtml(item.name || item.username || item.player) || 'Unknown';
+                const rawPlaytime = item.playtimeHours ?? item.playtime_hours ?? item.playtimeMs ?? item.playtimeActive ?? item.playtime ?? item.activePlaytime ?? 0;
+                return {
+                    name: cleanName,
+                    mobKills: Number(stripHtml(item.mobKills ?? item.mob_kills ?? item.mobs ?? 0).replace(/\s/g, '')) || 0,
+                    playerKills: Number(stripHtml(item.playerKills ?? item.player_kills ?? item.kills ?? 0).replace(/\s/g, '')) || 0,
+                    deaths: Number(stripHtml(item.deaths ?? 0).replace(/\s/g, '')) || 0,
+                    playtimeHours: parsePlanPlaytime(rawPlaytime),
+                    blocksMined: Number(stripHtml(item.blocksMined ?? item.blocks_mined ?? item.mined ?? 0).replace(/\s/g, '')) || 0,
+                    color: stringToColor(cleanName)
+                };
+            });
         }
 
         function setStatusBadge(isLive) {
