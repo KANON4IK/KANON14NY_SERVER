@@ -90,9 +90,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <button id="open-api-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-violet-950/80 hover:bg-violet-900 text-violet-100 border border-violet-400/30 transition cursor-pointer">
-                    Подключить Plan API
-                </button>
                 <button id="refresh-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/40 transition cursor-pointer">
                     Обновить
                 </button>
@@ -173,28 +170,6 @@
 
             <div id="players-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
-    </div>
-
-    <!-- Модальное окно настройки API -->
-    <div id="api-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white">Источник статистики (Plan / stats_server.py)</h3>
-                <button id="close-api-modal" class="text-violet-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-            </div>
-            <p class="text-sm text-violet-200/80">
-                Оставьте пустым, чтобы использовать локальный <code class="text-violet-300">./stats.json</code> (работает в РФ без VPN), либо укажите URL вашего API (<code class="text-violet-300">/v1/players</code>).
-            </p>
-            <input id="api-url-input" type="url" placeholder="https://example.com/v1/players" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-violet-400/30 text-sm text-white placeholder:text-violet-300/40 focus:outline-none focus:border-violet-400">
-            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-                <button id="use-demo-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/15 text-violet-100 transition cursor-pointer">
-                    Использовать демо
-                </button>
-                <button id="save-api-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white transition cursor-pointer">
-                    Сохранить и загрузить
-                </button>
-            </div>
-        </div>
     </div>
 
     <!-- Модальное окно профиля игрока -->
@@ -528,24 +503,6 @@
         }
 
         async function loadStats() {
-            const savedApiUrl = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
-
-            if (savedApiUrl) {
-                try {
-                    const data = await fetchJsonWithTimeout(savedApiUrl, 5000);
-                    if (data && Array.isArray(data.players)) {
-                        state.data = data;
-                        state.sourceLabel = 'API';
-                        state.isLive = true;
-                        renderHeader();
-                        renderPlayers();
-                        return;
-                    }
-                } catch (err) {
-                    console.warn('API недоступен, пробуем ./stats.json:', err);
-                }
-            }
-
             try {
                 const bustUrl = `./stats.json?t=${Date.now()}`;
                 const localData = await fetchJsonWithTimeout(bustUrl, 3000);
@@ -623,50 +580,6 @@
             refreshBtn?.addEventListener('click', async () => {
                 await loadStats();
                 showToast('Статистика обновлена');
-            });
-
-            // Модальное окно API
-            const modal = document.getElementById('api-modal');
-            const openBtn = document.getElementById('open-api-modal');
-            const closeBtn = document.getElementById('close-api-modal');
-            const apiInput = document.getElementById('api-url-input');
-            const saveBtn = document.getElementById('save-api-btn');
-            const demoBtn = document.getElementById('use-demo-btn');
-
-            openBtn?.addEventListener('click', () => {
-                if (apiInput) apiInput.value = localStorage.getItem(STORAGE_API_KEY) || '';
-                modal?.classList.remove('hidden');
-                modal?.classList.add('flex');
-            });
-
-            const closeModal = () => {
-                modal?.classList.add('hidden');
-                modal?.classList.remove('flex');
-            };
-
-            closeBtn?.addEventListener('click', closeModal);
-            modal?.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal();
-            });
-
-            saveBtn?.addEventListener('click', async () => {
-                const url = (apiInput?.value || '').trim();
-                if (url) {
-                    localStorage.setItem(STORAGE_API_KEY, url);
-                } else {
-                    localStorage.removeItem(STORAGE_API_KEY);
-                }
-                closeModal();
-                await loadStats();
-                showToast('Источник статистики сохранён');
-            });
-
-            demoBtn?.addEventListener('click', async () => {
-                localStorage.removeItem(STORAGE_API_KEY);
-                if (apiInput) apiInput.value = '';
-                closeModal();
-                await loadStats();
-                showToast('Переключено на демо / stats.json');
             });
 
             // Закрытие модалки профиля игрока
