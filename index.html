@@ -129,8 +129,14 @@
                     вход на сервер доступен только после подключения к сети.
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <span class="px-2.5 py-1 rounded-lg bg-black/35 border border-amber-300/25">Сеть: <b>26.4.1 SMP</b></span>
-                    <span class="px-2.5 py-1 rounded-lg bg-black/35 border border-amber-300/25">Пароль: <b>123123</b></span>
+                    <button type="button" data-copy="26.4.1 SMP" data-copy-label="Сеть Radmin VPN" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/35 hover:bg-amber-500/20 border border-amber-300/25 hover:border-amber-300/50 transition cursor-pointer" title="Нажмите, чтобы скопировать название сети">
+                        <span>Сеть: <b>26.4.1 SMP</b></span>
+                        <span class="text-amber-300/80">📋</span>
+                    </button>
+                    <button type="button" data-copy="123123" data-copy-label="Пароль Radmin VPN" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/35 hover:bg-amber-500/20 border border-amber-300/25 hover:border-amber-300/50 transition cursor-pointer" title="Нажмите, чтобы скопировать пароль">
+                        <span>Пароль: <b>123123</b></span>
+                        <span class="text-amber-300/80">📋</span>
+                    </button>
                 </div>
             </div>
         </section>
@@ -501,27 +507,35 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            async function copyToClipboard(text, label) {
+                try {
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = text;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    showToast(`${label} скопирован: ${text}`);
+                } catch {
+                    showToast('Не удалось скопировать');
+                }
+            }
+
             const copyIpBtn = document.getElementById('copy-ip-btn');
             if (copyIpBtn) {
-                copyIpBtn.addEventListener('click', async () => {
+                copyIpBtn.addEventListener('click', () => {
                     const ip = document.getElementById('server-ip-text')?.textContent?.trim() || '26.132.161.42';
-                    try {
-                        if (navigator.clipboard?.writeText) {
-                            await navigator.clipboard.writeText(ip);
-                        } else {
-                            const tempInput = document.createElement('textarea');
-                            tempInput.value = ip;
-                            document.body.appendChild(tempInput);
-                            tempInput.select();
-                            document.execCommand('copy');
-                            document.body.removeChild(tempInput);
-                        }
-                        showToast(`IP скопирован: ${ip}`);
-                    } catch {
-                        showToast('Не удалось скопировать IP');
-                    }
+                    copyToClipboard(ip, 'IP');
                 });
             }
+
+            document.querySelectorAll('[data-copy]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const value = btn.getAttribute('data-copy') || '';
+                    const label = btn.getAttribute('data-copy-label') || 'Текст';
+                    copyToClipboard(value, label);
+                });
+            });
 
             const sortSelect = document.getElementById('sort-select');
             const sortDirBtn = document.getElementById('sort-dir-btn');
