@@ -510,28 +510,26 @@
                     <rect x="2.5" y="2.5" width="35" height="35" rx="6" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
                     <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="14">${initials}</text>
                 </svg>
-            `;
-        }
-        // Голова скина Minecraft по нику: сначала через прокси API (кэш на сервере), затем фолбэк на SVG
+        // Голова скина Minecraft по нику: сначала локальный ./avatars/, затем прокси API, затем фолбэк на SVG
         function createPlayerHead(name, color, sizeClass = 'w-11 h-11', pixelSize = 64) {
             const safeName = escapeHtml(name || 'MC');
             const encoded = encodeURIComponent(name || 'Steve');
             const baseUrl = (activeApiUrl || DEFAULT_API_URL).replace(/\/v1\/players\/?$/, '');
-            const proxyUrl = `${baseUrl}/v1/avatar/${encoded}?size=${pixelSize}`;
-            const fallbackUrl1 = `https://mc-heads.net/avatar/${encoded}/${pixelSize}`;
-            const fallbackUrl2 = `https://minotar.net/helm/${encoded}/${pixelSize}`;
+            const localUrl = `./avatars/${encodeURIComponent((name || 'steve').toLowerCase())}.png`;
+            const proxyUrl = baseUrl ? `${baseUrl}/v1/avatar/${encoded}?size=${pixelSize}` : '';
+            const fallbacks = [proxyUrl].filter(Boolean).join('|');
             return `
                 <div class="relative ${sizeClass} rounded-xl shrink-0 overflow-hidden shadow-md bg-black/30 border border-white/10">
                     <img
-                        src="${proxyUrl}"
-                        data-fallbacks="${fallbackUrl1}|${fallbackUrl2}"
+                        src="${localUrl}"
+                        data-fallbacks="${fallbacks}"
                         alt="Скин ${safeName}"
                         loading="lazy"
                         class="w-full h-full object-cover"
                         style="image-rendering: pixelated;"
-                        onerror="const queue = (this.dataset.fallbacks || '').split('|').filter(Boolean); if (queue.length) { this.dataset.fallbacks = queue.slice(1).join('|'); this.src = queue[0]; } else { this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); }"
+                        onerror="const q=(this.dataset.fallbacks||'').split('|').filter(Boolean);if(q.length){this.dataset.fallbacks=q.slice(1).join('|');this.src=q[0];}else{this.remove();}"
                     >
-                    <div class="hidden w-full h-full">
+                    <div class="w-full h-full flex items-center justify-center">
                         ${createAvatarSVG(name, color, 'w-full h-full')}
                     </div>
                 </div>
@@ -1038,23 +1036,9 @@
             if (copyIpBtn) {
                 copyIpBtn.addEventListener('click', () => {
                     const ip = document.getElementById('server-ip-text')?.textContent?.trim() || '26.132.161.42';
-                    const ta = document.createElement('textarea');
-                    ta.value = ip;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    try {
-                        document.execCommand('copy');
-                        showToast(`IP ${ip} скопирован`);
-                    } catch {
-                        showToast('Не удалось скопировать IP');
-                    }
-                    document.body.removeChild(ta);
-                });
-            }
-
-            // Используем сохранённый URL API или вшитый адрес по умолчанию
-            const savedApiUrl = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_URL;
-            activeApiUrl = savedApiUrl || '';
+            // Сначала пробуем статический ./stats.json (работает в РФ без туннеля), затем API
+            const savedApiUrl = localStorage.getItem(STORAGE_API_KEY) || '';
+            activeApiUrl = savedApiUrl || DEFAULT_API_URL;
 
             const syncLiveStats = async (url, notifyOnSuccess = false) => {
                 if (!url) return false;
@@ -1072,17 +1056,31 @@
                 }
             };
 
-            if (savedApiUrl) {
-                document.getElementById('api-url-input').value = savedApiUrl;
-                syncLiveStats(savedApiUrl).then(ok => {
-                    if (!ok) setStatusBadge(false);
-                });
-            }
+            const loadInitialStats = async () => {
+                if (savedApiUrl) {
+                    document.getElementById('api-url-input').value = savedApiUrl;
+                    const okApi = await syncLiveStats(savedApiUrl);
+                    if (okApi) return;
+                }
+                const okStatic = await syncLiveStats('./stats.json');
+                if (okStatic) {
+                    activeApiUrl = '';
+                    return;
+                }
+                const okDefault = await syncLiveStats(DEFAULT_API_URL);
+                if (!okDefault) setStatusBadge(false);
+            };
+            loadInitialStats();
 
             // Тихое автообновление раз в 60 секунд, когда вкладка активна
             setInterval(() => {
-                if (document.hidden || !activeApiUrl) return;
-                syncLiveStats(activeApiUrl);
+                if (document.hidden) return;
+                const targetUrl = savedApiUrl || './stats.json';
+                syncLiveStats(targetUrl).then(ok => {
+                    if (!ok && !savedApiUrl && DEFAULT_API_URL) {
+                        syncLiveStats(DEFAULT_API_URL);
+                    }
+                });
             }, 60000);
 
             // Поиск
