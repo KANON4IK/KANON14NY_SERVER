@@ -1,7 +1,7 @@
 {
-  "online": 0,
+  "online": 1,
   "maxPlayers": 20,
-  "updatedAt": 1798309435,
+  "updatedAt": 1798309740,
   "players": [
     {
       "name": "KANON",
@@ -17,9 +17,9 @@
       "mobKills": 169,
       "playerKills": 0,
       "deaths": 1,
-      "playtimeHours": 6.06,
+      "playtimeHours": 6.07,
       "blocksMined": 3707,
-      "online": false
+      "online": true
     },
     {
       "name": "wunyg",
