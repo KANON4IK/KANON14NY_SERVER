@@ -36,14 +36,15 @@
             box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
         }
 
-        .player-row {
-            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        .player-card {
+            transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .player-row:hover {
-            transform: translateY(-2px);
-            border-color: rgba(196, 181, 253, 0.45);
-            background: rgba(34, 22, 61, 0.85);
+        .player-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(196, 181, 253, 0.48);
+            background: rgba(34, 22, 61, 0.88);
+            box-shadow: 0 14px 32px rgba(76, 29, 149, 0.35);
         }
 
         .custom-scrollbar::-webkit-scrollbar {
@@ -135,7 +136,7 @@
         </section>
 
         <!-- Рейтинг игроков -->
-        <section class="glass-card rounded-2xl p-5 space-y-4">
+        <section class="glass-card rounded-2xl p-5 space-y-5">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <h2 class="text-lg font-bold text-white">Рейтинг игроков</h2>
                 <div class="flex flex-wrap items-center gap-2.5">
@@ -153,7 +154,7 @@
                 </div>
             </div>
 
-            <div id="players-list" class="space-y-2.5"></div>
+            <div id="players-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
     </div>
 
@@ -176,6 +177,14 @@
                     Сохранить и загрузить
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля игрока -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-5 relative">
+            <button id="close-player-modal" class="absolute top-4 right-4 text-violet-300 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            <div id="player-modal-content" class="space-y-4"></div>
         </div>
     </div>
 
@@ -228,11 +237,11 @@
         }
 
         // Генерация цветного квадратного SVG-аватара с инициалами (без внешних ссылок)
-        function createAvatarSVG(name, color, sizeClass = 'w-12 h-12') {
+        function createAvatarSVG(name, color, sizeClass = 'w-14 h-14') {
             const initials = escapeHtml((name || 'MC').slice(0, 2).toUpperCase());
             const safeColor = color || stringToColor(name || 'Player');
             return `
-                <svg class="${sizeClass} rounded-xl shrink-0 shadow-md" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <svg class="${sizeClass} rounded-2xl shrink-0 shadow-md" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <rect width="40" height="40" rx="8" fill="${safeColor}"/>
                     <rect x="2.5" y="2.5" width="35" height="35" rx="6" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
                     <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="14">${initials}</text>
@@ -241,16 +250,15 @@
         }
 
         // Голова скина Minecraft: сначала локальный ./avatars/<nick>.png, затем SVG-фолбэк
-        function createPlayerHead(name, color, sizeClass = 'w-12 h-12') {
+        function createPlayerHead(name, color, sizeClass = 'w-14 h-14') {
             const safeName = escapeHtml(name || 'Player');
             const lowerName = encodeURIComponent((name || 'Player').toLowerCase());
-            const fallback = createAvatarSVG(name, color, sizeClass).replace(/"/g, '&quot;');
             return `
                 <img
                     src="./avatars/${lowerName}.png"
                     alt="${safeName}"
                     loading="lazy"
-                    class="${sizeClass} rounded-xl object-cover shrink-0 bg-violet-950/60 border border-white/10"
+                    class="${sizeClass} rounded-2xl object-cover shrink-0 bg-violet-950/60 border border-white/10 shadow-md"
                     onerror="this.outerHTML = unescape('${encodeURIComponent(createAvatarSVG(name, color, sizeClass))}')"
                 >
             `;
@@ -267,7 +275,7 @@
             const badge = document.getElementById('status-badge');
             const statusText = document.getElementById('status-text');
             if (badge && statusText) {
-                statusText.textContent = state.isLive ? `Онлайн · ${state.sourceLabel}` : `Онлайн · ${state.sourceLabel}`;
+                statusText.textContent = `Онлайн · ${state.sourceLabel}`;
                 badge.className = state.isLive
                     ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
                     : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-400/35';
@@ -303,9 +311,12 @@
             });
 
             if (filtered.length === 0) {
-                list.innerHTML = `<div class="rounded-xl border border-violet-400/15 bg-black/25 p-6 text-center text-sm text-violet-200/70">Игроки не найдены</div>`;
+                list.innerHTML = `<div class="col-span-full rounded-xl border border-violet-400/15 bg-black/25 p-6 text-center text-sm text-violet-200/70">Игроки не найдены</div>`;
                 return;
             }
+
+            // Сохраняем текущий отфильтрованный список для открытия карточки по индексу
+            window.__currentPlayers = filtered;
 
             list.innerHTML = filtered.map((player, index) => {
                 const name = String(player.name || 'Player');
@@ -316,44 +327,124 @@
                 const blocks = Number(player.blocksMined ?? 0).toLocaleString('ru-RU');
                 const deaths = Number(player.deaths ?? 0).toLocaleString('ru-RU');
 
+                const rankBadgeClass = index === 0
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                    : index === 1
+                        ? 'bg-slate-300/15 text-slate-200 border-slate-300/35'
+                        : index === 2
+                            ? 'bg-orange-500/20 text-orange-300 border-orange-400/35'
+                            : 'bg-violet-500/15 text-violet-300 border-violet-400/25';
+
                 return `
-                    <div class="player-row rounded-xl bg-black/30 border border-violet-400/15 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-7 text-center text-sm font-bold text-violet-300/80 shrink-0">#${index + 1}</div>
-                            ${createPlayerHead(name, color, 'w-12 h-12')}
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-white truncate">${escapeHtml(name)}</span>
-                                    ${player.online
-                                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">В сети</span>'
-                                        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/5 text-violet-300/60">Оффлайн</span>'
-                                    }
+                    <article data-player-index="${index}" role="button" tabindex="0" class="player-card cursor-pointer rounded-2xl bg-black/35 border border-violet-400/15 p-4 flex flex-col gap-4 relative overflow-hidden">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                ${createPlayerHead(name, color, 'w-14 h-14')}
+                                <div class="min-w-0">
+                                    <div class="font-bold text-base text-white truncate">${escapeHtml(name)}</div>
+                                    <div class="text-xs text-violet-300/65 mt-0.5">Нажмите для подробностей</div>
                                 </div>
-                                <div class="text-xs text-violet-200/70 mt-0.5">Время в игре: <b class="text-white">${hours} ч</b></div>
                             </div>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border shrink-0 ${rankBadgeClass}">#${index + 1}</span>
                         </div>
 
-                        <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center shrink-0">
-                            <div class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/5">
-                                <div class="text-[10px] uppercase text-violet-300/70">Мобы</div>
-                                <div class="text-xs font-bold text-white">${mobKills}</div>
+                        <div class="rounded-xl bg-violet-950/35 border border-violet-400/15 px-3 py-2 flex items-center justify-between text-sm">
+                            <span class="text-violet-200/75">Время в игре</span>
+                            <span class="font-bold text-white">${hours} ч</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
+                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">Мобы</span>
+                                <span class="text-sm font-bold text-white mt-0.5">${mobKills}</span>
                             </div>
-                            <div class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/5">
-                                <div class="text-[10px] uppercase text-violet-300/70">PvP</div>
-                                <div class="text-xs font-bold text-white">${playerKills}</div>
+                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
+                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">PvP</span>
+                                <span class="text-sm font-bold text-white mt-0.5">${playerKills}</span>
                             </div>
-                            <div class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/5">
-                                <div class="text-[10px] uppercase text-violet-300/70">Блоки</div>
-                                <div class="text-xs font-bold text-white">${blocks}</div>
+                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
+                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">Блоки</span>
+                                <span class="text-sm font-bold text-white mt-0.5">${blocks}</span>
                             </div>
-                            <div class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/5">
-                                <div class="text-[10px] uppercase text-violet-300/70">Смерти</div>
-                                <div class="text-xs font-bold text-white">${deaths}</div>
+                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
+                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">Смерти</span>
+                                <span class="text-sm font-bold text-white mt-0.5">${deaths}</span>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 `;
             }).join('');
+
+            // Навешиваем открытие модалки на каждую карточку
+            list.querySelectorAll('[data-player-index]').forEach(card => {
+                const open = () => {
+                    const idx = Number(card.getAttribute('data-player-index'));
+                    const p = window.__currentPlayers?.[idx];
+                    if (p) openPlayerModal(p, idx + 1);
+                };
+                card.addEventListener('click', open);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        open();
+                    }
+                });
+            });
+        }
+
+        function openPlayerModal(player, rank) {
+            const modal = document.getElementById('player-modal');
+            const content = document.getElementById('player-modal-content');
+            if (!modal || !content) return;
+
+            const name = String(player.name || 'Player');
+            const color = stringToColor(name);
+            const hours = Number(player.playtimeHours ?? 0).toFixed(2);
+            const mobKills = Number(player.mobKills ?? 0).toLocaleString('ru-RU');
+            const playerKills = Number(player.playerKills ?? 0);
+            const deaths = Number(player.deaths ?? 0);
+            const blocks = Number(player.blocksMined ?? 0).toLocaleString('ru-RU');
+            const kd = deaths > 0 ? (playerKills / deaths).toFixed(2) : playerKills.toFixed(2);
+
+            content.innerHTML = `
+                <div class="flex items-center gap-4 pr-6">
+                    ${createPlayerHead(name, color, 'w-16 h-16')}
+                    <div class="min-w-0">
+                        <div class="text-xs font-semibold text-violet-300/80 uppercase tracking-wider">Место #${rank}</div>
+                        <h3 class="text-xl font-extrabold text-white truncate">${escapeHtml(name)}</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
+                        <div class="text-xs text-violet-300/75">Время в игре</div>
+                        <div class="text-lg font-bold text-white mt-0.5">${hours} ч</div>
+                    </div>
+                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
+                        <div class="text-xs text-violet-300/75">K/D (PvP)</div>
+                        <div class="text-lg font-bold text-white mt-0.5">${kd}</div>
+                    </div>
+                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
+                        <div class="text-xs text-violet-300/75">Убито мобов</div>
+                        <div class="text-lg font-bold text-white mt-0.5">${mobKills}</div>
+                    </div>
+                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
+                        <div class="text-xs text-violet-300/75">Убито игроков</div>
+                        <div class="text-lg font-bold text-white mt-0.5">${playerKills.toLocaleString('ru-RU')}</div>
+                    </div>
+                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
+                        <div class="text-xs text-violet-300/75">Добыто блоков</div>
+                        <div class="text-lg font-bold text-white mt-0.5">${blocks}</div>
+                    </div>
+                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
+                        <div class="text-xs text-violet-300/75">Смертей</div>
+                        <div class="text-lg font-bold text-white mt-0.5">${deaths.toLocaleString('ru-RU')}</div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
@@ -500,6 +591,21 @@
                 closeModal();
                 await loadStats();
                 showToast('Переключено на демо / stats.json');
+            });
+
+            // Закрытие модалки профиля игрока
+            const playerModal = document.getElementById('player-modal');
+            const closePlayerModalBtn = document.getElementById('close-player-modal');
+            const closePlayerModal = () => {
+                playerModal?.classList.add('hidden');
+                playerModal?.classList.remove('flex');
+            };
+            closePlayerModalBtn?.addEventListener('click', closePlayerModal);
+            playerModal?.addEventListener('click', (e) => {
+                if (e.target === playerModal) closePlayerModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closePlayerModal();
             });
 
             loadStats();
