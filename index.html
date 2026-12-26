@@ -208,6 +208,57 @@
     <script>
         const STORAGE_API_KEY = 'kanoni4ny_stats_api_url';
 
+        const DEMO_DATA = {
+            online: 0,
+            maxPlayers: 20,
+            updatedAt: Math.floor(Date.now() / 1000),
+            players: [
+                { name: 'KANON', playtimeHours: 5.8, mobKills: 139, playerKills: 0, blocksMined: 2337, deaths: 2, online: false },
+                { name: 'MaStErShOtIk', playtimeHours: 3.6, mobKills: 90, playerKills: 0, blocksMined: 2705, deaths: 1, online: false },
+                { name: 'wunyg', playtimeHours: 1.5, mobKills: 36, playerKills: 0, blocksMined: 789, deaths: 0, online: false }
+            ]
+        };
+
+        const state = {
+            data: DEMO_DATA,
+            sourceLabel: 'Демо-данные',
+            isLive: false,
+            sortBy: 'playtimeHours',
+            sortDesc: true,
+            search: ''
+        };
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function stringToColor(str) {
+            const s = String(str || 'Player');
+            let hash = 0;
+            for (let i = 0; i < s.length; i++) {
+                hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+            }
+            const hue = hash % 360;
+            return `hsl(${hue}, 75%, 55%)`;
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2400);
+        }
+
         // Генерация уникального симметричного пиксель-арт аватара по нику (фолбэк без интернета и VPN)
         function createAvatarSVG(name, color, sizeClass = 'w-14 h-14') {
             const safeName = String(name || 'Player');
