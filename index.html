@@ -489,6 +489,22 @@
             return m > 0 ? `${h} ч ${m} мин` : `${h} ч`;
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function stripHtml(value) {
+            if (value === null || value === undefined) return '';
+            const div = document.createElement('div');
+            div.innerHTML = String(value);
+            return (div.textContent || div.innerText || '').trim();
+        }
+
         /* ============================
            3. Применение темы оформления
            ============================ */
@@ -848,26 +864,20 @@
                 modal.classList.add('hidden');
             });
         }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        /* ============================
-           5. Подключение к Plan API
-           ============================ */
-        // Убирает HTML-теги (например, <a class="link">Nick</a>) из ответов Plan API
-        function stripHtml(value) {
-            if (value === null || value === undefined) return '';
-            const div = document.createElement('div');
-            div.innerHTML = String(value);
-            return (div.textContent || div.innerText || '').trim();
-        }
-
-        // Преобразует время из Plan API (строка "12h 30m" или миллисекунды) в часы
+        // Преобразует время из Plan API (объект {d, v}, строка "12h 30m" или миллисекунды) в часы
         function parsePlanPlaytime(raw) {
+            if (raw && typeof raw === 'object') {
+                // Формат Plan API: { d: "1h 20m", v: "4800000" }
+                if (raw.v !== undefined && raw.v !== null) {
+                    const ms = Number(raw.v);
+                    if (!Number.isNaN(ms) && ms >= 0) {
+                        return ms / 3600000;
+                    }
+                }
+                if (raw.d !== undefined) {
+                    return parsePlanPlaytime(raw.d);
+                }
+            }
             if (typeof raw === 'number' && !Number.isNaN(raw)) {
                 return raw > 10000 ? raw / 3600000 : raw;
             }
@@ -881,9 +891,11 @@
             const dMatch = text.match(/(\d+)\s*[dд]/i);
             const hMatch = text.match(/(\d+)\s*[hч]/i);
             const mMatch = text.match(/(\d+)\s*[mм]/i);
+            const sMatch = text.match(/(\d+)\s*[sс]/i);
             if (dMatch) hours += Number(dMatch[1]) * 24;
             if (hMatch) hours += Number(hMatch[1]);
             if (mMatch) hours += Number(mMatch[1]) / 60;
+            if (sMatch) hours += Number(sMatch[1]) / 3600;
             return hours;
         }
 
@@ -901,14 +913,18 @@
 
             return list.map(item => {
                 const cleanName = stripHtml(item.name || item.username || item.player) || 'Unknown';
-                const rawPlaytime = item.playtimeHours ?? item.playtime_hours ?? item.playtimeMs ?? item.playtimeActive ?? item.playtime ?? item.activePlaytime ?? 0;
+                const rawPlaytime = item.activePlaytime ?? item.playtimeHours ?? item.playtime_hours ?? item.playtimeMs ?? item.playtimeActive ?? item.playtime ?? 0;
+                const readNum = (val) => {
+                    if (val && typeof val === 'object' && val.v !== undefined) return Number(val.v) || 0;
+                    return Number(stripHtml(val ?? 0).replace(/\s/g, '')) || 0;
+                };
                 return {
                     name: cleanName,
-                    mobKills: Number(stripHtml(item.mobKills ?? item.mob_kills ?? item.mobs ?? 0).replace(/\s/g, '')) || 0,
-                    playerKills: Number(stripHtml(item.playerKills ?? item.player_kills ?? item.kills ?? 0).replace(/\s/g, '')) || 0,
-                    deaths: Number(stripHtml(item.deaths ?? 0).replace(/\s/g, '')) || 0,
+                    mobKills: readNum(item.mobKills ?? item.mob_kills ?? item.mobs),
+                    playerKills: readNum(item.playerKills ?? item.player_kills ?? item.kills),
+                    deaths: readNum(item.deaths),
                     playtimeHours: parsePlanPlaytime(rawPlaytime),
-                    blocksMined: Number(stripHtml(item.blocksMined ?? item.blocks_mined ?? item.mined ?? 0).replace(/\s/g, '')) || 0,
+                    blocksMined: readNum(item.blocksMined ?? item.blocks_mined ?? item.mined),
                     color: stringToColor(cleanName)
                 };
             });
