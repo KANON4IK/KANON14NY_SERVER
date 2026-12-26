@@ -515,16 +515,20 @@
         // Голова скина Minecraft по нику с фолбэком на SVG-аватар (для оффлайн/кастомных ников)
         function createPlayerHead(name, color, sizeClass = 'w-11 h-11', pixelSize = 64) {
             const safeName = escapeHtml(name || 'MC');
-            const headUrl = `https://mc-heads.net/avatar/${encodeURIComponent(name || 'Steve')}/${pixelSize}`;
+            const encoded = encodeURIComponent(name || 'Steve');
+            const headUrl = `https://mc-heads.net/avatar/${encoded}/${pixelSize}`;
+            const fallbackUrl1 = `https://minotar.net/helm/${encoded}/${pixelSize}`;
+            const fallbackUrl2 = `https://crafthead.net/avatar/${encoded}/${pixelSize}`;
             return `
                 <div class="relative ${sizeClass} rounded-xl shrink-0 overflow-hidden shadow-md bg-black/30 border border-white/10">
                     <img
                         src="${headUrl}"
+                        data-fallbacks="${fallbackUrl1}|${fallbackUrl2}"
                         alt="Скин ${safeName}"
                         loading="lazy"
                         class="w-full h-full object-cover"
                         style="image-rendering: pixelated;"
-                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                        onerror="const queue = (this.dataset.fallbacks || '').split('|').filter(Boolean); if (queue.length) { this.dataset.fallbacks = queue.slice(1).join('|'); this.src = queue[0]; } else { this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); }"
                     >
                     <div class="hidden w-full h-full">
                         ${createAvatarSVG(name, color, 'w-full h-full')}
