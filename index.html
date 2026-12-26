@@ -208,60 +208,60 @@
     <script>
         const STORAGE_API_KEY = 'kanoni4ny_stats_api_url';
 
-        const DEMO_DATA = {
-            online: 2,
-            maxPlayers: 100,
-            updatedAt: Math.floor(Date.now() / 1000),
-            players: [
-                { name: 'KANONI4NY', playtimeHours: 48.5, mobKills: 1420, playerKills: 12, blocksMined: 64200, deaths: 9, online: true },
-                { name: 'Steve_UA', playtimeHours: 31.2, mobKills: 890, playerKills: 4, blocksMined: 41800, deaths: 14, online: true },
-                { name: 'AlexPro', playtimeHours: 19.7, mobKills: 510, playerKills: 1, blocksMined: 22300, deaths: 6, online: false },
-                { name: 'CraftMaster', playtimeHours: 11.4, mobKills: 305, playerKills: 0, blocksMined: 15900, deaths: 11, online: false }
-            ]
-        };
-
-        let state = {
-            data: DEMO_DATA,
-            sourceLabel: 'Демо-данные',
-            isLive: false,
-            sortBy: 'playtimeHours',
-            sortDesc: true,
-            search: ''
-        };
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            if (!toast) return;
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-        }
-
-        function stringToColor(str) {
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = str.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            const hue = Math.abs(hash) % 360;
-            return `hsl(${hue}, 65%, 48%)`;
-        }
-
-        function escapeHtml(text) {
-            return String(text ?? '').replace(/[&<>"']/g, (m) => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[m]));
-        }
-
-        // Генерация цветного квадратного SVG-аватара с инициалами (без внешних ссылок)
+        // Генерация уникального симметричного пиксель-арт аватара по нику (фолбэк без интернета и VPN)
         function createAvatarSVG(name, color, sizeClass = 'w-14 h-14') {
-            const initials = escapeHtml((name || 'MC').slice(0, 2).toUpperCase());
-            const safeColor = color || stringToColor(name || 'Player');
+            const safeName = String(name || 'Player');
+            let hash = 0;
+            for (let i = 0; i < safeName.length; i++) {
+                hash = (hash * 31 + safeName.charCodeAt(i)) >>> 0;
+            }
+
+            const palettes = [
+                ['#7c3aed', '#22d3ee', '#f472b6'],
+                ['#2563eb', '#38bdf8', '#a78bfa'],
+                ['#059669', '#34d399', '#facc15'],
+                ['#e11d48', '#fb7185', '#fbbf24'],
+                ['#ea580c', '#fb923c', '#fde047'],
+                ['#9333ea', '#c084fc', '#2dd4bf']
+            ];
+            const palette = palettes[hash % palettes.length];
+            const c1 = palette[0];
+            const c2 = palette[1];
+            const c3 = palette[2];
+            const gradId = `av_${hash.toString(16)}`;
+
+            // 5x5 симметричная сетка пикселей (как в классических Minecraft/GitHub аватарках)
+            let pixels = '';
+            let bit = 0;
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const active = ((hash >> (bit % 24)) & 1) === 1;
+                    bit++;
+                    if (active) {
+                        const x = 6 + col * 5.6;
+                        const y = 6 + row * 5.6;
+                        const mx = 6 + (4 - col) * 5.6;
+                        const fill = ((hash >> ((bit + row) % 24)) & 1) === 1 ? '#ffffff' : c3;
+                        const opacity = fill === '#ffffff' ? '0.92' : '0.95';
+                        pixels += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="5.2" height="5.2" rx="1.2" fill="${fill}" fill-opacity="${opacity}"/>`;
+                        if (col < 2) {
+                            pixels += `<rect x="${mx.toFixed(1)}" y="${y.toFixed(1)}" width="5.2" height="5.2" rx="1.2" fill="${fill}" fill-opacity="${opacity}"/>`;
+                        }
+                    }
+                }
+            }
+
             return `
                 <svg class="${sizeClass} rounded-2xl shrink-0 shadow-md" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect width="40" height="40" rx="8" fill="${safeColor}"/>
-                    <rect x="2.5" y="2.5" width="35" height="35" rx="6" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-                    <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="14">${initials}</text>
+                    <defs>
+                        <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${c1}"/>
+                            <stop offset="100%" stop-color="${c2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="40" height="40" rx="9" fill="url(#${gradId})"/>
+                    <rect x="2" y="2" width="36" height="36" rx="7.5" fill="rgba(9,6,16,0.22)" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+                    ${pixels}
                 </svg>
             `;
         }
