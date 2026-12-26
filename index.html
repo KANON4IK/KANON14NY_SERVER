@@ -210,6 +210,46 @@
             </div>
         </header>
 
+        <!-- Информация о сервере и подключении через Radmin VPN -->
+        <section class="theme-card rounded-2xl p-4 sm:p-5 mb-6 shadow-xl">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3.5">
+                <div class="rounded-xl bg-black/25 border border-white/10 p-3.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs text-gray-400">IP сервера</div>
+                        <div id="server-ip-text" class="text-sm sm:text-base font-bold text-white font-mono truncate mt-0.5">26.132.161.42</div>
+                    </div>
+                    <button id="copy-ip-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/10 text-white transition cursor-pointer shrink-0">
+                        Копировать
+                    </button>
+                </div>
+
+                <div class="rounded-xl bg-black/25 border border-white/10 p-3.5">
+                    <div class="text-xs text-gray-400">Ядро</div>
+                    <div class="text-sm sm:text-base font-bold text-purple-300 mt-0.5">Paper</div>
+                </div>
+
+                <div class="rounded-xl bg-black/25 border border-white/10 p-3.5">
+                    <div class="text-xs text-gray-400">Онлайн</div>
+                    <div id="server-online-text" class="text-sm sm:text-base font-bold text-emerald-300 tabular-nums mt-0.5">2/100</div>
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 px-4 py-3 text-xs sm:text-sm text-amber-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <span class="font-semibold text-amber-300">Подключение только через Radmin VPN:</span>
+                    вход на сервер доступен только после подключения к сети.
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-1 rounded-lg bg-black/35 border border-white/10 font-mono text-xs text-white">
+                        Сеть: <strong class="text-purple-300">26.4.1 SMP</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-black/35 border border-white/10 font-mono text-xs text-white">
+                        Пароль: <strong class="text-purple-300">123123</strong>
+                    </span>
+                </div>
+            </div>
+        </section>
+
         <!-- Блок карточек игроков -->
         <main class="theme-card rounded-2xl shadow-2xl overflow-hidden w-full mx-auto">
             <!-- Панель поиска и сортировки -->
@@ -427,6 +467,7 @@
         let players = [...DEMO_PLAYERS];
         let searchQuery = '';
         let sortState = { key: 'playtimeHours', dir: 'desc' };
+        let serverOnline = { current: 2, max: 100 };
 
         /* ============================
            2. Вспомогательные функции
@@ -912,6 +953,15 @@
                 throw new Error('API вернул пустой список игроков.');
             }
 
+            if (!Array.isArray(json)) {
+                const onlineVal = json.online ?? json.onlinePlayers ?? json.playersOnline;
+                const maxVal = json.maxPlayers ?? json.max_players ?? json.slots;
+                serverOnline = {
+                    current: onlineVal !== undefined ? (Number(onlineVal) || 0) : list.length,
+                    max: maxVal !== undefined ? (Number(maxVal) || 100) : serverOnline.max
+                };
+            }
+
             return list.map(item => {
                 const cleanName = stripHtml(item.name || item.username || item.player) || 'Unknown';
                 const rawPlaytime = item.activePlaytime ?? item.playtimeHours ?? item.playtime_hours ?? item.playtimeMs ?? item.playtimeActive ?? item.playtime ?? 0;
@@ -933,6 +983,10 @@
 
         function setStatusBadge(isLive) {
             const badge = document.getElementById('status-badge');
+            const onlineEl = document.getElementById('server-online-text');
+            if (onlineEl) {
+                onlineEl.textContent = `${serverOnline.current}/${serverOnline.max}`;
+            }
             if (isLive) {
                 badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
                 badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Онлайн • Plan API';
@@ -949,21 +1003,59 @@
             applyTheme();
             renderPlayers();
             initLightningBackground();
+            setStatusBadge(false);
+
+            // Копирование IP сервера
+            const copyIpBtn = document.getElementById('copy-ip-btn');
+            if (copyIpBtn) {
+                copyIpBtn.addEventListener('click', () => {
+                    const ip = document.getElementById('server-ip-text')?.textContent?.trim() || '26.132.161.42';
+                    const ta = document.createElement('textarea');
+                    ta.value = ip;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast(`IP ${ip} скопирован`);
+                    } catch {
+                        showToast('Не удалось скопировать IP');
+                    }
+                    document.body.removeChild(ta);
+                });
+            }
 
             // Используем сохранённый URL API или вшитый адрес по умолчанию
             const savedApiUrl = localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_URL;
+            let activeApiUrl = savedApiUrl || '';
+
+            const syncLiveStats = async (url, notifyOnSuccess = false) => {
+                if (!url) return false;
+                try {
+                    const data = await fetchPlanData(url);
+                    players = data;
+                    setStatusBadge(true);
+                    renderPlayers();
+                    if (notifyOnSuccess) {
+                        showToast('Данные из Plan API загружены');
+                    }
+                    return true;
+                } catch {
+                    return false;
+                }
+            };
+
             if (savedApiUrl) {
                 document.getElementById('api-url-input').value = savedApiUrl;
-                fetchPlanData(savedApiUrl)
-                    .then(data => {
-                        players = data;
-                        setStatusBadge(true);
-                        renderPlayers();
-                    })
-                    .catch(() => {
-                        setStatusBadge(false);
-                    });
+                syncLiveStats(savedApiUrl).then(ok => {
+                    if (!ok) setStatusBadge(false);
+                });
             }
+
+            // Тихое автообновление раз в 60 секунд, когда вкладка активна
+            setInterval(() => {
+                if (document.hidden || !activeApiUrl) return;
+                syncLiveStats(activeApiUrl);
+            }, 60000);
 
             // Поиск
             document.getElementById('search-input').addEventListener('input', (e) => {
@@ -1107,6 +1199,7 @@
 
             document.getElementById('use-demo-btn').addEventListener('click', () => {
                 localStorage.removeItem(STORAGE_API_KEY);
+                activeApiUrl = '';
                 players = [...DEMO_PLAYERS];
                 setStatusBadge(false);
                 renderPlayers();
@@ -1131,6 +1224,7 @@
                 try {
                     const livePlayers = await fetchPlanData(url);
                     players = livePlayers;
+                    activeApiUrl = url;
                     localStorage.setItem(STORAGE_API_KEY, url);
                     setStatusBadge(true);
                     renderPlayers();
