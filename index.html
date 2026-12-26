@@ -388,7 +388,8 @@
             }
 
             try {
-                const localData = await fetchJsonWithTimeout('./stats.json', 3000);
+                const bustUrl = `./stats.json?t=${Date.now()}`;
+                const localData = await fetchJsonWithTimeout(bustUrl, 3000);
                 if (localData && Array.isArray(localData.players)) {
                     state.data = localData;
                     state.sourceLabel = 'stats.json';
