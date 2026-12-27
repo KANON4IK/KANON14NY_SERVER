@@ -1,15 +1,15 @@
 {
   "online": 5,
   "maxPlayers": 20,
-  "updatedAt": 1798352471,
+  "updatedAt": 1798352778,
   "players": [
     {
       "name": "KANON",
       "mobKills": 571,
       "playerKills": 2,
       "deaths": 13,
-      "playtimeHours": 18.3,
-      "blocksMined": 4779,
+      "playtimeHours": 18.38,
+      "blocksMined": 4811,
       "online": true
     },
     {
@@ -17,8 +17,8 @@
       "mobKills": 642,
       "playerKills": 0,
       "deaths": 3,
-      "playtimeHours": 13.38,
-      "blocksMined": 7000,
+      "playtimeHours": 13.46,
+      "blocksMined": 7187,
       "online": true
     },
     {
@@ -26,7 +26,7 @@
       "mobKills": 467,
       "playerKills": 0,
       "deaths": 9,
-      "playtimeHours": 5.86,
+      "playtimeHours": 5.95,
       "blocksMined": 3066,
       "online": true
     },
@@ -44,8 +44,8 @@
       "mobKills": 4,
       "playerKills": 0,
       "deaths": 1,
-      "playtimeHours": 0.64,
-      "blocksMined": 495,
+      "playtimeHours": 0.72,
+      "blocksMined": 498,
       "online": true
     },
     {
@@ -53,8 +53,8 @@
       "mobKills": 3,
       "playerKills": 0,
       "deaths": 0,
-      "playtimeHours": 0.13,
-      "blocksMined": 117,
+      "playtimeHours": 0.22,
+      "blocksMined": 172,
       "online": true
     }
   ]
