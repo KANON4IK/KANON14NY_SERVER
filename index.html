@@ -633,6 +633,38 @@
                 state.sortBy = e.target.value;
                 renderPlayers();
             });
+
+            sortDirBtn?.addEventListener('click', () => {
+                state.sortDesc = !state.sortDesc;
+                sortDirBtn.textContent = state.sortDesc ? '↓' : '↑';
+                renderPlayers();
+            });
+
+            searchInput?.addEventListener('input', (e) => {
+                state.search = e.target.value;
+                renderPlayers();
+            });
+
+            refreshBtn?.addEventListener('click', () => {
+                loadStats();
+            });
+
+            const playerModal = document.getElementById('player-modal');
+            const closePlayerModal = document.getElementById('close-player-modal');
+            closePlayerModal?.addEventListener('click', () => {
+                playerModal?.classList.add('hidden');
+                playerModal?.classList.remove('flex');
+            });
+            playerModal?.addEventListener('click', (e) => {
+                if (e.target === playerModal) {
+                    playerModal.classList.add('hidden');
+                    playerModal.classList.remove('flex');
+                }
+            });
+
+            // Загружаем статистику при открытии страницы
+            loadStats();
+
             // Анимированные фиолетовые молнии + плавающие частицы на фоне
             const canvas = document.getElementById('lightning-canvas');
             if (canvas) {
