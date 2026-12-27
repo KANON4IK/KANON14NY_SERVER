@@ -80,8 +80,14 @@
         <!-- Шапка сервера -->
         <header class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div class="flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-900/50 shrink-0">
-                    <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-900/50 shrink-0 overflow-hidden border border-violet-400/30">
+                    <img
+                        src="./server-icon.webp"
+                        alt="KANONI4NY_SERVER"
+                        class="w-full h-full object-cover"
+                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                    >
+                    <svg class="w-8 h-8 text-white hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M12 2L3 7l9 5 9-5-9-5z"/>
                         <path d="M3 17l9 5 9-5"/>
                         <path d="M3 12l9 5 9-5"/>
@@ -161,9 +167,9 @@
             <div class="rounded-xl bg-violet-500/10 border border-violet-400/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm text-violet-100">
                 <div>
                     <span class="font-semibold text-violet-300">Веб-камера в игре (опционально):</span>
-                    установите мод <b>Webcam</b>, чтобы выводить изображение с веб-камеры прямо на лицо персонажа.
+                    установите мод <b>Webcam</b>, чтобы выводить изображение с веб-камеры прямо в игре.
                 </div>
-                <a href="https://www.curseforge.com/minecraft/mc-mods/webcam" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600/35 hover:bg-violet-600/55 text-violet-100 border border-violet-400/35 transition shrink-0">
+                <a href="https://crashdex.ru/plugin/webcam-mod" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600/35 hover:bg-violet-600/55 text-violet-100 border border-violet-400/35 transition shrink-0">
                     <span>Скачать Webcam</span>
                     <span aria-hidden="true">↗</span>
                 </a>
