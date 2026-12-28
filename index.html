@@ -176,6 +176,35 @@
             </div>
         </section>
 
+        <!-- Радар Яйца Дракона -->
+        <section id="dragon-egg-card" class="glass-card rounded-2xl p-5 border border-fuchsia-500/30 hidden">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600/30 to-violet-900/60 border border-fuchsia-400/35 flex items-center justify-center text-3xl shadow-lg shadow-fuchsia-900/40 shrink-0">
+                        🥚
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-lg font-extrabold text-white">Радар Яйца Дракона</h2>
+                            <span id="egg-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/35">—</span>
+                        </div>
+                        <p id="egg-holder-text" class="text-sm text-violet-200/80 mt-0.5">Последним держал: —</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="rounded-xl bg-black/35 border border-violet-400/20 px-3.5 py-2">
+                        <div class="text-[10px] uppercase tracking-wider text-violet-300/70">Измерение</div>
+                        <div id="egg-dimension" class="text-sm font-bold text-white mt-0.5">—</div>
+                    </div>
+                    <button id="egg-copy-coords" type="button" class="rounded-xl bg-black/35 hover:bg-fuchsia-950/50 border border-fuchsia-400/25 px-3.5 py-2 text-left transition cursor-pointer" title="Нажмите, чтобы скопировать координаты">
+                        <div class="text-[10px] uppercase tracking-wider text-fuchsia-300/75">Координаты 📋</div>
+                        <div id="egg-coords" class="text-sm font-bold text-fuchsia-200 mt-0.5">—</div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <!-- Рейтинг игроков -->
         <section class="glass-card rounded-2xl p-5 space-y-5">
             <!-- Общая статистика сервера -->
@@ -388,6 +417,48 @@
                         <span class="text-xl opacity-85" aria-hidden="true">${item.icon}</span>
                     </div>
                 `).join('');
+            }
+
+            // Блок «Радар Яйца Дракона»
+            const eggCard = document.getElementById('dragon-egg-card');
+            const egg = state.data?.dragonEgg;
+            if (eggCard && egg && typeof egg === 'object') {
+                eggCard.classList.remove('hidden');
+                const statusBadge = document.getElementById('egg-status-badge');
+                const holderText = document.getElementById('egg-holder-text');
+                const dimEl = document.getElementById('egg-dimension');
+                const coordsEl = document.getElementById('egg-coords');
+
+                const dimNames = {
+                    'overworld': '🌍 Обычный мир',
+                    'the_nether': '🔥 Незер (Ад)',
+                    'the_end': '🌌 Край (Энд)'
+                };
+                const rawDim = String(egg.dimension || '').toLowerCase();
+                const prettyDim = dimNames[rawDim] || egg.dimension || 'Неизвестно';
+                const coordsStr = (egg.x != null && egg.y != null && egg.z != null)
+                    ? `${Math.round(egg.x)}, ${Math.round(egg.y)}, ${Math.round(egg.z)}`
+                    : 'Неизвестно';
+
+                if (dimEl) dimEl.textContent = prettyDim;
+                if (coordsEl) coordsEl.textContent = coordsStr;
+                if (statusBadge) {
+                    statusBadge.textContent = egg.inInventory ? 'В инвентаре игрока' : 'Лежит в мире';
+                }
+                if (holderText) {
+                    const lastHolder = egg.lastHolder ? escapeHtml(egg.lastHolder) : '—';
+                    holderText.innerHTML = egg.inInventory
+                        ? `Сейчас у игрока: <b class="text-fuchsia-300">${lastHolder}</b>`
+                        : `Последним держал: <b class="text-white">${lastHolder}</b>`;
+                }
+
+                const copyCoordsBtn = document.getElementById('egg-copy-coords');
+                if (copyCoordsBtn) {
+                    copyCoordsBtn.setAttribute('data-copy', coordsStr);
+                    copyCoordsBtn.setAttribute('data-copy-label', 'Координаты яйца');
+                }
+            } else if (eggCard) {
+                eggCard.classList.add('hidden');
             }
         }
 
