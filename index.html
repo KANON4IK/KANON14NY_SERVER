@@ -273,6 +273,43 @@
                 </span>
             </div>
 
+            <!-- Поиск по нику и сортировка по критериям -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <div class="relative flex-1">
+                    <input
+                        id="player-search"
+                        type="search"
+                        placeholder="Поиск по нику..."
+                        autocomplete="off"
+                        class="w-full rounded-xl bg-black/35 border border-violet-400/25 focus:border-fuchsia-400/70 focus:outline-none px-4 py-2.5 text-sm text-white placeholder:text-violet-300/50 transition"
+                    >
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="sort-field" class="sr-only">Критерий сортировки</label>
+                    <select
+                        id="sort-field"
+                        class="rounded-xl bg-black/45 border border-violet-400/25 focus:border-fuchsia-400/70 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white font-semibold cursor-pointer transition"
+                    >
+                        <option value="playtimeHours">Время в игре</option>
+                        <option value="playerKills">Убийства игроков</option>
+                        <option value="mobKills">Убито мобов</option>
+                        <option value="deaths">Смертей</option>
+                        <option value="blocksMined">Добыто блоков</option>
+                        <option value="name">Ник (А–Я)</option>
+                    </select>
+                    <button
+                        id="sort-dir-btn"
+                        type="button"
+                        data-dir="desc"
+                        title="Направление сортировки"
+                        class="inline-flex items-center gap-1.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/35 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white cursor-pointer transition shrink-0"
+                    >
+                        <span id="sort-dir-icon" aria-hidden="true">↓</span>
+                        <span id="sort-dir-label">По убыванию</span>
+                    </button>
+                </div>
+            </div>
+
             <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div class="col-span-full py-8 text-center text-violet-300/70 text-sm">
                     Загрузка статистики...
@@ -498,12 +535,136 @@
 
         let currentPlayers = [];
         let lastSeenUpdatedAt = null;
+        let searchQuery = '';
+        let sortField = 'playtimeHours';
+        let sortDir = 'desc';
+
+        const playerSearchInput = document.getElementById('player-search');
+        const sortFieldSelect = document.getElementById('sort-field');
+        const sortDirBtn = document.getElementById('sort-dir-btn');
+        const sortDirIcon = document.getElementById('sort-dir-icon');
+        const sortDirLabel = document.getElementById('sort-dir-label');
+
+        function updateSortDirUi() {
+            const isAsc = sortDir === 'asc';
+            sortDirBtn.setAttribute('data-dir', sortDir);
+            sortDirIcon.textContent = isAsc ? '↑' : '↓';
+            sortDirLabel.textContent = isAsc ? 'По возрастанию' : 'По убыванию';
+        }
+
+        function getFilteredAndSortedPlayers() {
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = q
+                ? currentPlayers.filter((p) => String(p.name || '').toLowerCase().includes(q))
+                : [...currentPlayers];
+
+            const mult = sortDir === 'asc' ? 1 : -1;
+            filtered.sort((a, b) => {
+                if (sortField === 'name') {
+                    return String(a.name || '').localeCompare(String(b.name || ''), 'ru', { sensitivity: 'base' }) * mult;
+                }
+                const av = Number(a?.[sortField] ?? 0);
+                const bv = Number(b?.[sortField] ?? 0);
+                if (av !== bv) return (av - bv) * mult;
+                return String(a.name || '').localeCompare(String(b.name || ''), 'ru', { sensitivity: 'base' });
+            });
+            return filtered;
+        }
+
+        function renderPlayersGrid() {
+            const grid = document.getElementById('players-grid');
+            const list = getFilteredAndSortedPlayers();
+
+            if (currentPlayers.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-8 text-center text-violet-300/70 text-sm">Пока нет данных об игроках.</div>`;
+                return;
+            }
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-8 text-center text-violet-300/70 text-sm">Игроки по запросу «${escapeHtml(searchQuery.trim())}» не найдены.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map((p, idx) => {
+                const safeName = escapeHtml(p.name);
+                const avatarUrl = `./avatars/${encodeURIComponent(String(p.name || '').toLowerCase())}.png`;
+                const fallbackAvatar = buildPlayerAvatarSvg(p.name, idx);
+                const rankBadge = idx === 0 && sortField === 'playtimeHours' && sortDir === 'desc' && !searchQuery.trim()
+                    ? '<span class="text-[11px] font-extrabold text-amber-300" title="Лидер по времени">👑 #1</span>'
+                    : `<span class="text-[11px] font-bold text-violet-300/60">#${idx + 1}</span>`;
+                const hours = Number(p.playtimeHours ?? 0).toFixed(1);
+                return `
+                    <button
+                        type="button"
+                        data-player-name="${safeName}"
+                        data-player-idx="${idx}"
+                        class="player-card text-left rounded-2xl p-4 sm:p-5 space-y-4 cursor-pointer w-full"
+                    >
+                        <div class="player-card-glow"></div>
+                        <div class="relative flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div class="relative shrink-0">
+                                    <img src="${fallbackAvatar}" data-skin-src="${avatarUrl}" onload="const s=this.getAttribute('data-skin-src');if(s&&this.src!==s){const i=new Image();i.onload=()=>{this.src=s;};i.src=s;}" alt="${safeName}" class="w-12 h-12 rounded-xl bg-black/50 border border-violet-400/40 shadow-md shadow-violet-900/50">
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-extrabold text-white text-base truncate">${safeName}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        ${rankBadge}
+                                        <span class="text-xs text-violet-200/80 font-medium">${hours} ч</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="rounded-xl bg-black/35 border border-fuchsia-400/20 py-2 px-1">
+                                <p class="text-[10px] uppercase tracking-wide text-violet-300/70">⚔️ Киллы</p>
+                                <p class="font-extrabold text-fuchsia-300 text-sm mt-0.5">${p.playerKills ?? 0}</p>
+                            </div>
+                            <div class="rounded-xl bg-black/35 border border-rose-400/20 py-2 px-1">
+                                <p class="text-[10px] uppercase tracking-wide text-violet-300/70">💀 Смерти</p>
+                                <p class="font-extrabold text-rose-300 text-sm mt-0.5">${p.deaths ?? 0}</p>
+                            </div>
+                            <div class="rounded-xl bg-black/35 border border-violet-400/20 py-2 px-1">
+                                <p class="text-[10px] uppercase tracking-wide text-violet-300/70">⛏️ Блоки</p>
+                                <p class="font-extrabold text-violet-100 text-sm mt-0.5">${Number(p.blocksMined ?? 0).toLocaleString('ru-RU')}</p>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.player-card').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const i = Number(btn.getAttribute('data-player-idx'));
+                    const player = list[i];
+                    if (player) openPlayerModal(player, i);
+                });
+            });
+        }
+
+        playerSearchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value || '';
+            renderPlayersGrid();
+        });
+
+        sortFieldSelect.addEventListener('change', (e) => {
+            sortField = e.target.value;
+            renderPlayersGrid();
+        });
+
+        sortDirBtn.addEventListener('click', () => {
+            sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+            updateSortDirUi();
+            renderPlayersGrid();
+        });
+
+        updateSortDirUi();
 
         async function loadStats() {
             const badge = document.getElementById('status-badge');
             const updatedAt = document.getElementById('updated-at');
             const footerUpdated = document.getElementById('footer-updated');
-            const grid = document.getElementById('players-grid');
 
             try {
                 const bust = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -553,66 +714,7 @@
 
                 // Кликабельные карточки игроков
                 currentPlayers = Array.isArray(data.players) ? data.players : [];
-                if (currentPlayers.length === 0) {
-                    grid.innerHTML = `<div class="col-span-full py-8 text-center text-violet-300/70 text-sm">Пока нет данных об игроках.</div>`;
-                    return;
-                }
-
-                grid.innerHTML = currentPlayers.map((p, idx) => {
-                    const safeName = escapeHtml(p.name);
-                    const avatarUrl = `./avatars/${encodeURIComponent(String(p.name || '').toLowerCase())}.png`;
-                    const fallbackAvatar = buildPlayerAvatarSvg(p.name, idx);
-                    const rankBadge = idx === 0
-                        ? '<span class="text-[11px] font-extrabold text-amber-300" title="Лидер по времени">👑 #1</span>'
-                        : `<span class="text-[11px] font-bold text-violet-300/60">#${idx + 1}</span>`;
-                    const hours = Number(p.playtimeHours ?? 0).toFixed(1);
-                    return `
-                        <button
-                            type="button"
-                            data-player-idx="${idx}"
-                            class="player-card text-left rounded-2xl p-4 sm:p-5 space-y-4 cursor-pointer w-full"
-                        >
-                            <div class="player-card-glow"></div>
-                            <div class="relative flex items-start justify-between gap-2">
-                                <div class="flex items-center gap-3.5 min-w-0">
-                                    <div class="relative shrink-0">
-                                        <img src="${fallbackAvatar}" data-skin-src="${avatarUrl}" onload="const s=this.getAttribute('data-skin-src');if(s&&this.src!==s){const i=new Image();i.onload=()=>{this.src=s;};i.src=s;}" alt="${safeName}" class="w-12 h-12 rounded-xl bg-black/50 border border-violet-400/40 shadow-md shadow-violet-900/50">
-                                    </div>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-2">
-                                            <span class="font-extrabold text-white text-base truncate">${safeName}</span>
-                                        </div>
-                                        <div class="flex items-center gap-2 mt-1">
-                                            ${rankBadge}
-                                            <span class="text-xs text-violet-200/80 font-medium">${hours} ч</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="relative grid grid-cols-3 gap-2 text-center text-xs">
-                                <div class="rounded-xl bg-black/35 border border-fuchsia-400/20 py-2 px-1">
-                                    <p class="text-[10px] uppercase tracking-wide text-violet-300/70">⚔️ Киллы</p>
-                                    <p class="font-extrabold text-fuchsia-300 text-sm mt-0.5">${p.playerKills ?? 0}</p>
-                                </div>
-                                <div class="rounded-xl bg-black/35 border border-rose-400/20 py-2 px-1">
-                                    <p class="text-[10px] uppercase tracking-wide text-violet-300/70">💀 Смерти</p>
-                                    <p class="font-extrabold text-rose-300 text-sm mt-0.5">${p.deaths ?? 0}</p>
-                                </div>
-                                <div class="rounded-xl bg-black/35 border border-violet-400/20 py-2 px-1">
-                                    <p class="text-[10px] uppercase tracking-wide text-violet-300/70">⛏️ Блоки</p>
-                                    <p class="font-extrabold text-violet-100 text-sm mt-0.5">${Number(p.blocksMined ?? 0).toLocaleString('ru-RU')}</p>
-                                </div>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
-
-                grid.querySelectorAll('.player-card').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        const i = Number(btn.getAttribute('data-player-idx'));
-                        if (currentPlayers[i]) openPlayerModal(currentPlayers[i], i);
-                    });
-                });
+                renderPlayersGrid();
             } catch (err) {
                 console.error('Ошибка загрузки stats.json:', err);
                 badge.textContent = 'Статистика временно недоступна';
