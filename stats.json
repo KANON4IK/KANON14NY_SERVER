@@ -1,7 +1,7 @@
 {
   "online": 4,
   "maxPlayers": 20,
-  "updatedAt": 1798549990,
+  "updatedAt": 1798550036,
   "players": [
     {
       "name": "KANON",
@@ -69,11 +69,11 @@
   ],
   "dragonEgg": {
     "dimension": "overworld",
-    "x": -4502,
-    "y": 114,
-    "z": -383,
-    "inInventory": false,
+    "x": -4586,
+    "y": 64,
+    "z": 791,
+    "inInventory": true,
     "lastHolder": "KANON",
-    "updatedAt": 1798549374
+    "updatedAt": 1798550036
   }
 }
