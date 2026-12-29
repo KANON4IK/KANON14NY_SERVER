@@ -3,858 +3,298 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KANONI4NY_SERVER — Статистика игроков</title>
+    <title>KANONI4NY SERVER — Minecraft SMP</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-primary: #0b0713;
-            --bg-secondary: #150e24;
-            --accent-primary: #7c3aed;
-            --accent-secondary: #a855f7;
-            --text-primary: #f5f3ff;
-            --text-muted: #a78bfa;
-            --card-border: rgba(167, 139, 250, 0.18);
-        }
-
         body {
             font-family: 'Inter', sans-serif;
-            background:
-                radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.25), transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 50%),
-                linear-gradient(180deg, #090610 0%, #110a20 55%, #090610 100%);
-            color: var(--text-primary);
+            background: radial-gradient(circle at top, #2e1065 0%, #0f0720 45%, #070312 100%);
             min-height: 100vh;
+            color: #f3e8ff;
         }
-
         .glass-card {
-            background: rgba(21, 14, 36, 0.78);
+            background: rgba(24, 10, 48, 0.72);
             backdrop-filter: blur(14px);
-            border: 1px solid var(--card-border);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
         }
-
-        .player-card {
-            transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        .copy-toast {
+            animation: fadeInOut 2s ease forwards;
         }
-
-        .player-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(196, 181, 253, 0.48);
-            background: rgba(34, 22, 61, 0.88);
-            box-shadow: 0 14px 32px rgba(76, 29, 149, 0.35);
-        }
-
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(15, 10, 28, 0.6);
-            border-radius: 999px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(139, 92, 246, 0.45);
-            border-radius: 999px;
-        }
-
-        #lightning-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(6px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-6px); }
         }
     </style>
 </head>
-<body class="antialiased selection:bg-violet-600 selection:text-white">
-    <canvas id="lightning-canvas" aria-hidden="true"></canvas>
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-violet-700/95 text-white text-sm font-medium shadow-xl border border-violet-300/30"></div>
+<body class="antialiased selection:bg-violet-500/40 selection:text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
 
-    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <!-- Шапка сервера -->
-        <header class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div class="flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-900/50 shrink-0 overflow-hidden border border-violet-400/30">
-                    <img
-                        src="./server-icon.webp"
-                        alt="KANONI4NY_SERVER"
-                        class="w-full h-full object-cover"
-                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                    >
-                    <svg class="w-8 h-8 text-white hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M12 2L3 7l9 5 9-5-9-5z"/>
-                        <path d="M3 17l9 5 9-5"/>
-                        <path d="M3 12l9 5 9-5"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">KANONI4NY_SERVER</h1>
-                        <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="status-text">Онлайн · Демо-данные</span>
-                        </span>
-                    </div>
-                    <p id="players-summary" class="text-sm text-violet-200/75 mt-1">Игроков в рейтинге: 0 · Обновление: —</p>
-                </div>
+        <!-- Шапка -->
+        <header class="text-center space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-200 text-xs font-semibold tracking-wide uppercase">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="status-badge">Загрузка статуса...</span>
             </div>
-
-            <div class="flex flex-wrap items-center gap-2.5">
-                <button id="refresh-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/40 transition cursor-pointer">
-                    Обновить
-                </button>
-            </div>
+            <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-violet-200 to-fuchsia-300">
+                KANONI4NY SERVER
+            </h1>
+            <p class="text-sm sm:text-base text-violet-200/80 max-w-2xl mx-auto">
+                Уютный SMP-сервер Minecraft с кастомными механиками, борьбой за Яйцо Дракона, честным PvP и живой статистикой игроков.
+            </p>
         </header>
 
-        <!-- Информация о подключении -->
-        <section class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <div class="rounded-xl bg-black/30 border border-violet-400/15 p-3.5 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="text-xs uppercase tracking-wider text-violet-300/70">IP сервера</div>
-                        <div id="server-ip-text" class="text-base font-bold text-white mt-0.5">26.132.161.42</div>
+        <!-- Подключение -->
+        <section class="glass-card rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <p class="text-xs uppercase tracking-wider text-violet-300/70 font-semibold">IP-адрес сервера</p>
+                <p id="server-ip" class="text-xl sm:text-2xl font-extrabold text-white tracking-wide mt-0.5 select-all">
+                    kanoni4ny.ru
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button
+                    id="copy-btn"
+                    type="button"
+                    class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 active:scale-95 transition text-sm font-bold text-white shadow-lg shadow-violet-900/50 cursor-pointer"
+                >
+                    Скопировать IP
+                </button>
+            </div>
+        </section>
+
+        <!-- Особенности и механики сервера -->
+        <section class="glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Особенности и механики сервера</h2>
+                    <p class="text-xs text-violet-200/75 mt-0.5">Уникальные правила и улучшения на базе плагина <b>NoEggEnderChest</b></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 1. Бонусы владельца Яйца -->
+                <div class="rounded-xl bg-black/30 border border-violet-400/20 p-4 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-lg bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-lg" aria-hidden="true">👑</span>
+                        <h3 class="font-bold text-white text-sm">Бонусы владельца Яйца</h3>
                     </div>
-                    <button id="copy-ip-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600/30 hover:bg-violet-600/50 text-violet-100 border border-violet-400/30 transition cursor-pointer">
-                        Копировать
-                    </button>
+                    <p class="text-xs leading-relaxed text-violet-100/80">
+                        Последний владелец Яйца Дракона получает <b>Сопротивление I</b>, <b>Скорость I</b>, <b>Ночное зрение</b> и <b>+3.0 к урону</b> (суммируется с зельями Силы). Бонусы держатся, пока яйцо не заберёт другой игрок.
+                    </p>
                 </div>
 
-                <div class="rounded-xl bg-black/30 border border-violet-400/15 p-3.5">
-                    <div class="text-xs uppercase tracking-wider text-violet-300/70">Ядро</div>
-                    <div class="text-base font-bold text-white mt-0.5">Paper</div>
+                <!-- 2. Выпадение и респавн -->
+                <div class="rounded-xl bg-black/30 border border-violet-400/20 p-4 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-lg bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-lg" aria-hidden="true">📦</span>
+                        <h3 class="font-bold text-white text-sm">Выпадение и респавн</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-violet-100/80">
+                        При выходе из игры, если Яйцо Дракона находится в инвентаре, оно <b>выпадает на землю</b> (даже из шалкеров и мешков). Если яйцо уничтожается — оно появляется в обычном мире в случайной точке в радиусе <b>100 000 блоков</b>.
+                    </p>
                 </div>
 
-                <div class="rounded-xl bg-black/30 border border-violet-400/15 p-3.5">
-                    <div class="text-xs uppercase tracking-wider text-violet-300/70">Онлайн</div>
-                    <div id="online-count-text" class="text-base font-bold text-emerald-300 mt-0.5">0/100</div>
+                <!-- 3. Запрет Эндер-сундука -->
+                <div class="rounded-xl bg-black/30 border border-violet-400/20 p-4 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-lg bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-lg" aria-hidden="true">🚫</span>
+                        <h3 class="font-bold text-white text-sm">Запрет Эндер-сундука</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-violet-100/80">
+                        <b>Яйцо Дракона</b> и <b>головы игроков</b> нельзя прятать в Эндер-сундук ни напрямую, ни внутри <b>шалкеров</b> и <b>мешков</b>.
+                    </p>
                 </div>
-            </div>
 
-            <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm text-amber-100">
-                <div>
-                    <span class="font-semibold text-amber-300">Подключение только через Radmin VPN:</span>
-                    вход на сервер доступен только после подключения к сети.
+                <!-- 4. Анти-релог в PvP -->
+                <div class="rounded-xl bg-black/30 border border-violet-400/20 p-4 space-y-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-lg bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-lg" aria-hidden="true">⚔️</span>
+                        <h3 class="font-bold text-white text-sm">Анти-релог в PvP (20 сек)</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-violet-100/80">
+                        В бою между игроками включается таймер на <b>20 секунд</b>. Полёт на <b>элитрах отключается</b>, а при выходе из игры во время PvP персонаж погибает и теряет все вещи.
+                    </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <button type="button" data-copy="26.4.1 SMP" data-copy-label="Сеть Radmin VPN" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/35 hover:bg-amber-500/20 border border-amber-300/25 hover:border-amber-300/50 transition cursor-pointer" title="Нажмите, чтобы скопировать название сети">
-                        <span>Сеть: <b>26.4.1 SMP</b></span>
-                        <span class="text-amber-300/80">📋</span>
-                    </button>
-                    <button type="button" data-copy="123123" data-copy-label="Пароль Radmin VPN" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/35 hover:bg-amber-500/20 border border-amber-300/25 hover:border-amber-300/50 transition cursor-pointer" title="Нажмите, чтобы скопировать пароль">
-                        <span>Пароль: <b>123123</b></span>
-                        <span class="text-amber-300/80">📋</span>
-                    </button>
-                </div>
-            </div>
 
-            <div class="rounded-xl bg-violet-500/10 border border-violet-400/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm text-violet-100">
-                <div>
-                    <span class="font-semibold text-violet-300">Голосовой чат (опционально):</span>
-                    установите мод <b>Simple Voice Chat</b>, чтобы общаться с игроками прямо в игре.
+                <!-- 5. Головы игроков -->
+                <div class="rounded-xl bg-black/30 border border-violet-400/20 p-4 space-y-2 md:col-span-2 lg:col-span-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-lg bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-lg" aria-hidden="true">💀</span>
+                        <h3 class="font-bold text-white text-sm">Бонус здоровья за уникальные головы</h3>
+                    </div>
+                    <p class="text-xs leading-relaxed text-violet-100/80">
+                        За каждые <b>2 уникальные головы игроков</b> в инвентаре (учитываются также шалкеры и мешки) владелец получает <b>+0.5 сердечка (+1.0 HP)</b> к максимальному здоровью. Повторяющиеся головы одного и того же игрока не суммируются.
+                    </p>
                 </div>
-                <a href="https://www.curseforge.com/minecraft/mc-mods/simple-voice-chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600/35 hover:bg-violet-600/55 text-violet-100 border border-violet-400/35 transition shrink-0">
-                    <span>Скачать Simple Voice Chat</span>
-                    <span aria-hidden="true">↗</span>
-                </a>
-            </div>
-
-            <div class="rounded-xl bg-violet-500/10 border border-violet-400/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm text-violet-100">
-                <div>
-                    <span class="font-semibold text-violet-300">Веб-камера в игре (опционально):</span>
-                    установите мод <b>Webcam</b>, чтобы выводить изображение с веб-камеры прямо в игре.
-                </div>
-                <a href="https://crashdex.ru/plugin/webcam-mod" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600/35 hover:bg-violet-600/55 text-violet-100 border border-violet-400/35 transition shrink-0">
-                    <span>Скачать Webcam</span>
-                    <span aria-hidden="true">↗</span>
-                </a>
             </div>
         </section>
 
         <!-- Радар Яйца Дракона -->
-        <section id="dragon-egg-card" class="glass-card rounded-2xl p-5 border border-fuchsia-500/30 hidden">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <section id="dragon-egg-card" class="glass-card rounded-2xl p-6 hidden border border-fuchsia-400/30">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-600/30 to-violet-900/60 border border-fuchsia-400/35 flex items-center justify-center text-3xl shadow-lg shadow-fuchsia-900/40 shrink-0">
+                    <div class="w-16 h-16 rounded-2xl bg-violet-900/60 border border-violet-400/40 flex items-center justify-center text-3xl shadow-inner shadow-fuchsia-500/30 shrink-0">
                         🥚
                     </div>
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-lg font-extrabold text-white">Радар Яйца Дракона</h2>
-                            <span id="egg-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/35">—</span>
-                        </div>
-                        <p id="egg-holder-text" class="text-sm text-violet-200/80 mt-0.5">Последним держал: —</p>
+                        <p class="text-xs uppercase tracking-wider text-fuchsia-300 font-semibold">Радар Яйца Дракона</p>
+                        <h2 id="egg-coords" class="text-xl sm:text-2xl font-black text-white mt-0.5">X: — | Y: — | Z: —</h2>
+                        <p id="egg-meta" class="text-xs text-violet-200/80 mt-1">Ожидание данных...</p>
                     </div>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="rounded-xl bg-black/35 border border-violet-400/20 px-3.5 py-2">
-                        <div class="text-[10px] uppercase tracking-wider text-violet-300/70">Измерение</div>
-                        <div id="egg-dimension" class="text-sm font-bold text-white mt-0.5">—</div>
-                    </div>
-                    <button id="egg-copy-coords" type="button" class="rounded-xl bg-black/35 hover:bg-fuchsia-950/50 border border-fuchsia-400/25 px-3.5 py-2 text-left transition cursor-pointer" title="Нажмите, чтобы скопировать координаты">
-                        <div class="text-[10px] uppercase tracking-wider text-fuchsia-300/75">Координаты 📋</div>
-                        <div id="egg-coords" class="text-sm font-bold text-fuchsia-200 mt-0.5">—</div>
-                    </button>
-                </div>
+                <span id="egg-dim" class="px-3.5 py-1.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-200 text-xs font-bold">
+                    Обычный мир
+                </span>
             </div>
         </section>
 
-        <!-- Рейтинг игроков -->
-        <section class="glass-card rounded-2xl p-5 space-y-5">
-            <!-- Общая статистика сервера -->
-            <div id="server-totals" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                <h2 class="text-lg font-bold text-white">Рейтинг игроков</h2>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <select id="sort-select" class="px-3.5 py-2 rounded-xl bg-black/40 border border-violet-400/25 text-sm text-white focus:outline-none focus:border-violet-400">
-                        <option value="playtimeHours">По времени в игре</option>
-                        <option value="mobKills">По убийствам мобов</option>
-                        <option value="playerKills">По убийствам игроков</option>
-                        <option value="blocksMined">По добытым блокам</option>
-                        <option value="deaths">По смертям</option>
-                    </select>
-                    <button id="sort-dir-btn" title="Направление сортировки" class="px-3 py-2 rounded-xl bg-black/40 hover:bg-violet-950 border border-violet-400/25 text-sm font-bold text-violet-200 transition cursor-pointer">
-                        ↓
-                    </button>
-                    <input id="search-input" type="text" placeholder="Поиск по нику..." class="px-3.5 py-2 rounded-xl bg-black/40 border border-violet-400/25 text-sm text-white placeholder:text-violet-300/50 focus:outline-none focus:border-violet-400 w-full sm:w-56">
-                </div>
+        <!-- Таблица статистики игроков -->
+        <section class="glass-card rounded-2xl p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-lg sm:text-xl font-extrabold text-white">Статистика игроков</h2>
+                <span id="updated-at" class="text-xs text-violet-300/70">Обновление...</span>
             </div>
 
-            <div id="players-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-violet-400/20 text-violet-300/80 text-xs uppercase tracking-wider">
+                            <th class="py-3 px-2">Игрок</th>
+                            <th class="py-3 px-2 text-right">Время (ч)</th>
+                            <th class="py-3 px-2 text-right">Убийств</th>
+                            <th class="py-3 px-2 text-right">Мобов</th>
+                            <th class="py-3 px-2 text-right">Смертей</th>
+                            <th class="py-3 px-2 text-right">Блоков</th>
+                        </tr>
+                    </thead>
+                    <tbody id="players-tbody" class="divide-y divide-violet-400/10">
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-violet-300/70">Загрузка статистики...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
+
+        <!-- Подвал -->
+        <footer class="text-center text-xs text-violet-300/60 pb-6">
+            KANONI4NY SERVER • Статистика обновляется автоматически
+        </footer>
     </div>
 
-    <!-- Модальное окно профиля игрока -->
-    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-5 relative">
-            <button id="close-player-modal" class="absolute top-4 right-4 text-violet-300 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
-            <div id="player-modal-content" class="space-y-4"></div>
-        </div>
+    <!-- Уведомление о копировании -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xl hidden">
+        IP скопирован в буфер обмена!
     </div>
 
     <script>
-        const STORAGE_API_KEY = 'kanoni4ny_stats_api_url';
+        const copyBtn = document.getElementById('copy-btn');
+        const serverIp = document.getElementById('server-ip').textContent.trim();
+        const toast = document.getElementById('toast');
 
-        const DEMO_DATA = {
-            online: 0,
-            maxPlayers: 20,
-            updatedAt: Math.floor(Date.now() / 1000),
-            players: [
-                { name: 'KANON', playtimeHours: 5.8, mobKills: 139, playerKills: 0, blocksMined: 2337, deaths: 2, online: false },
-                { name: 'MaStErShOtIk', playtimeHours: 3.6, mobKills: 90, playerKills: 0, blocksMined: 2705, deaths: 1, online: false },
-                { name: 'wunyg', playtimeHours: 1.5, mobKills: 36, playerKills: 0, blocksMined: 789, deaths: 0, online: false }
-            ]
-        };
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(serverIp);
+                toast.classList.remove('hidden', 'copy-toast');
+                void toast.offsetWidth;
+                toast.classList.add('copy-toast');
+                setTimeout(() => toast.classList.add('hidden'), 2000);
+            } catch (e) {
+                console.error('Не удалось скопировать IP:', e);
+            }
+        });
 
-        const state = {
-            data: DEMO_DATA,
-            sourceLabel: 'Демо-данные',
-            isLive: false,
-            sortBy: 'playtimeHours',
-            sortDesc: true,
-            search: ''
-        };
+        function formatDimension(dim) {
+            const d = String(dim || '').toLowerCase();
+            if (d.includes('nether')) return 'Незер';
+            if (d.includes('end')) return 'Энд';
+            return 'Обычный мир';
+        }
 
-        function escapeHtml(value) {
-            return String(value ?? '')
+        function escapeHtml(str) {
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function stringToColor(str) {
-            const s = String(str || 'Player');
-            let hash = 0;
-            for (let i = 0; i < s.length; i++) {
-                hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
-            }
-            const hue = hash % 360;
-            return `hsl(${hue}, 75%, 55%)`;
-        }
-
-        let toastTimer = null;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            if (!toast) return;
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2400);
-        }
-
-        // Генерация уникального симметричного пиксель-арт аватара по нику (фолбэк без интернета и VPN)
-        function createAvatarSVG(name, color, sizeClass = 'w-14 h-14') {
-            const safeName = String(name || 'Player');
-            let hash = 0;
-            for (let i = 0; i < safeName.length; i++) {
-                hash = (hash * 31 + safeName.charCodeAt(i)) >>> 0;
-            }
-
-            const palettes = [
-                ['#7c3aed', '#22d3ee', '#f472b6'],
-                ['#2563eb', '#38bdf8', '#a78bfa'],
-                ['#059669', '#34d399', '#facc15'],
-                ['#e11d48', '#fb7185', '#fbbf24'],
-                ['#ea580c', '#fb923c', '#fde047'],
-                ['#9333ea', '#c084fc', '#2dd4bf']
-            ];
-            const palette = palettes[hash % palettes.length];
-            const c1 = palette[0];
-            const c2 = palette[1];
-            const c3 = palette[2];
-            const gradId = `av_${hash.toString(16)}`;
-
-            // 5x5 симметричная сетка пикселей (как в классических Minecraft/GitHub аватарках)
-            let pixels = '';
-            let bit = 0;
-            for (let row = 0; row < 5; row++) {
-                for (let col = 0; col < 3; col++) {
-                    const active = ((hash >> (bit % 24)) & 1) === 1;
-                    bit++;
-                    if (active) {
-                        const x = 6 + col * 5.6;
-                        const y = 6 + row * 5.6;
-                        const mx = 6 + (4 - col) * 5.6;
-                        const fill = ((hash >> ((bit + row) % 24)) & 1) === 1 ? '#ffffff' : c3;
-                        const opacity = fill === '#ffffff' ? '0.92' : '0.95';
-                        pixels += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="5.2" height="5.2" rx="1.2" fill="${fill}" fill-opacity="${opacity}"/>`;
-                        if (col < 2) {
-                            pixels += `<rect x="${mx.toFixed(1)}" y="${y.toFixed(1)}" width="5.2" height="5.2" rx="1.2" fill="${fill}" fill-opacity="${opacity}"/>`;
-                        }
-                    }
-                }
-            }
-
-            return `
-                <svg class="${sizeClass} rounded-2xl shrink-0 shadow-md" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="${c1}"/>
-                            <stop offset="100%" stop-color="${c2}"/>
-                        </linearGradient>
-                    </defs>
-                    <rect width="40" height="40" rx="9" fill="url(#${gradId})"/>
-                    <rect x="2" y="2" width="36" height="36" rx="7.5" fill="rgba(9,6,16,0.22)" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
-                    ${pixels}
-                </svg>
-            `;
-        }
-
-        // Голова скина Minecraft: сначала локальный ./avatars/<nick>.png, затем SVG-фолбэк
-        function createPlayerHead(name, color, sizeClass = 'w-14 h-14') {
-            const safeName = escapeHtml(name || 'Player');
-            const lowerName = encodeURIComponent((name || 'Player').toLowerCase());
-            return `
-                <img
-                    src="./avatars/${lowerName}.png"
-                    alt="${safeName}"
-                    loading="lazy"
-                    class="${sizeClass} rounded-2xl object-cover shrink-0 bg-violet-950/60 border border-white/10 shadow-md"
-                    onerror="this.outerHTML = unescape('${encodeURIComponent(createAvatarSVG(name, color, sizeClass))}')"
-                >
-            `;
-        }
-
-        function renderHeader() {
-            const players = Array.isArray(state.data?.players) ? state.data.players : [];
-            const online = Number(state.data?.online ?? players.filter(p => p.online).length);
-            const maxPlayers = Number(state.data?.maxPlayers ?? 100);
-            const updatedAt = state.data?.updatedAt
-                ? new Date(state.data.updatedAt * 1000).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-                : '—';
-
-            const badge = document.getElementById('status-badge');
-            const statusText = document.getElementById('status-text');
-            if (badge && statusText) {
-                statusText.textContent = `Онлайн · ${state.sourceLabel}`;
-                badge.className = state.isLive
-                    ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
-                    : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-400/35';
-            }
-
-            const summary = document.getElementById('players-summary');
-            if (summary) {
-                summary.textContent = `Игроков в рейтинге: ${players.length} · Обновление: ${updatedAt}`;
-            }
-
-            const onlineEl = document.getElementById('online-count-text');
-            if (onlineEl) {
-                onlineEl.textContent = `${online}/${maxPlayers}`;
-            }
-
-            // Общая статистика сервера над рейтингом
-            const totalsEl = document.getElementById('server-totals');
-            if (totalsEl) {
-                const totalHours = players.reduce((s, p) => s + Number(p.playtimeHours ?? 0), 0);
-                const totalBlocks = players.reduce((s, p) => s + Number(p.blocksMined ?? 0), 0);
-                const totalMobs = players.reduce((s, p) => s + Number(p.mobKills ?? 0), 0);
-                const totalDeaths = players.reduce((s, p) => s + Number(p.deaths ?? 0), 0);
-
-                const items = [
-                    { label: 'Всего наиграно', value: `${totalHours.toFixed(1)} ч`, icon: '⏱️' },
-                    { label: 'Добыто блоков', value: totalBlocks.toLocaleString('ru-RU'), icon: '⛏️' },
-                    { label: 'Убито мобов', value: totalMobs.toLocaleString('ru-RU'), icon: '⚔️' },
-                    { label: 'Всего смертей', value: totalDeaths.toLocaleString('ru-RU'), icon: '💀' }
-                ];
-
-                totalsEl.innerHTML = items.map(item => `
-                    <div class="rounded-xl bg-black/30 border border-violet-400/15 px-3.5 py-3 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-[11px] uppercase tracking-wider text-violet-300/70">${item.label}</div>
-                            <div class="text-lg font-extrabold text-white mt-0.5">${item.value}</div>
-                        </div>
-                        <span class="text-xl opacity-85" aria-hidden="true">${item.icon}</span>
-                    </div>
-                `).join('');
-            }
-
-            // Блок «Радар Яйца Дракона»
-            const eggCard = document.getElementById('dragon-egg-card');
-            const egg = state.data?.dragonEgg;
-            if (eggCard && egg && typeof egg === 'object') {
-                eggCard.classList.remove('hidden');
-                const statusBadge = document.getElementById('egg-status-badge');
-                const holderText = document.getElementById('egg-holder-text');
-                const dimEl = document.getElementById('egg-dimension');
-                const coordsEl = document.getElementById('egg-coords');
-
-                const dimNames = {
-                    'overworld': '🌍 Обычный мир',
-                    'the_nether': '🔥 Незер (Ад)',
-                    'the_end': '🌌 Край (Энд)'
-                };
-                const rawDim = String(egg.dimension || '').toLowerCase();
-                const prettyDim = dimNames[rawDim] || egg.dimension || 'Неизвестно';
-                const coordsStr = (egg.x != null && egg.y != null && egg.z != null)
-                    ? `${Math.round(egg.x)}, ${Math.round(egg.y)}, ${Math.round(egg.z)}`
-                    : 'Неизвестно';
-
-                if (dimEl) dimEl.textContent = prettyDim;
-                if (coordsEl) coordsEl.textContent = coordsStr;
-                if (statusBadge) {
-                    statusBadge.textContent = egg.inInventory ? 'В инвентаре игрока' : 'Лежит в мире';
-                }
-                if (holderText) {
-                    const lastHolder = egg.lastHolder ? escapeHtml(egg.lastHolder) : '—';
-                    holderText.innerHTML = egg.inInventory
-                        ? `Сейчас у игрока: <b class="text-fuchsia-300">${lastHolder}</b>`
-                        : `Последним держал: <b class="text-white">${lastHolder}</b>`;
-                }
-
-                const copyCoordsBtn = document.getElementById('egg-copy-coords');
-                if (copyCoordsBtn) {
-                    copyCoordsBtn.setAttribute('data-copy', coordsStr);
-                    copyCoordsBtn.setAttribute('data-copy-label', 'Координаты яйца');
-                }
-            } else if (eggCard) {
-                eggCard.classList.add('hidden');
-            }
-        }
-
-        function getPlayerBadges(player) {
-            const badges = [];
-            const hours = Number(player.playtimeHours ?? 0);
-            const mobs = Number(player.mobKills ?? 0);
-            const blocks = Number(player.blocksMined ?? 0);
-            const deaths = Number(player.deaths ?? 0);
-            const pvp = Number(player.playerKills ?? 0);
-
-            if (hours >= 5) badges.push('👑 Ветеран');
-            if (blocks >= 2000) badges.push('⛏️ Шахтёр');
-            if (mobs >= 100) badges.push('⚔️ Охотник');
-            if (pvp >= 1) badges.push('🔥 PvP');
-            if (deaths === 0 && hours >= 1) badges.push('🛡️ Бессмертный');
-            return badges.slice(0, 2);
-        }
-
-        function renderPlayers() {
-            const list = document.getElementById('players-list');
-            if (!list) return;
-
-            const rawPlayers = Array.isArray(state.data?.players) ? [...state.data.players] : [];
-            const query = state.search.trim().toLowerCase();
-
-            const filtered = rawPlayers.filter(p => String(p.name || '').toLowerCase().includes(query));
-            const key = state.sortBy;
-            const dir = state.sortDesc ? -1 : 1;
-
-            filtered.sort((a, b) => {
-                const av = Number(a?.[key] ?? 0);
-                const bv = Number(b?.[key] ?? 0);
-                if (av === bv) return String(a?.name || '').localeCompare(String(b?.name || ''));
-                return (av - bv) * dir;
-            });
-
-            if (filtered.length === 0) {
-                list.innerHTML = `<div class="col-span-full rounded-xl border border-violet-400/15 bg-black/25 p-6 text-center text-sm text-violet-200/70">Игроки не найдены</div>`;
-                return;
-            }
-
-            // Сохраняем текущий отфильтрованный список для открытия карточки по индексу
-            window.__currentPlayers = filtered;
-
-            list.innerHTML = filtered.map((player, index) => {
-                const name = String(player.name || 'Player');
-                const color = stringToColor(name);
-                const hours = Number(player.playtimeHours ?? 0).toFixed(1);
-                const mobKills = Number(player.mobKills ?? 0).toLocaleString('ru-RU');
-                const playerKills = Number(player.playerKills ?? 0).toLocaleString('ru-RU');
-                const blocks = Number(player.blocksMined ?? 0).toLocaleString('ru-RU');
-                const deaths = Number(player.deaths ?? 0).toLocaleString('ru-RU');
-
-                const rankBadgeClass = index === 0
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
-                    : index === 1
-                        ? 'bg-slate-300/15 text-slate-200 border-slate-300/35'
-                        : index === 2
-                            ? 'bg-orange-500/20 text-orange-300 border-orange-400/35'
-                            : 'bg-violet-500/15 text-violet-300 border-violet-400/25';
-
-                return `
-                    <article data-player-index="${index}" role="button" tabindex="0" class="player-card cursor-pointer rounded-2xl bg-black/35 border border-violet-400/15 p-4 flex flex-col gap-4 relative overflow-hidden">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3.5 min-w-0">
-                                ${createPlayerHead(name, color, 'w-14 h-14')}
-                                <div class="min-w-0">
-                                    <div class="font-bold text-base text-white truncate">${escapeHtml(name)}</div>
-                                    <div class="flex flex-wrap gap-1 mt-1">
-                                        ${getPlayerBadges(player).map(b => `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-violet-500/20 text-violet-200 border border-violet-400/25">${b}</span>`).join('') || `<span class="text-xs text-violet-300/65">Нажмите для подробностей</span>`}
-                                    </div>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border shrink-0 ${rankBadgeClass}">#${index + 1}</span>
-                        </div>
-
-                        <div class="rounded-xl bg-violet-950/35 border border-violet-400/15 px-3 py-2 flex items-center justify-between text-sm">
-                            <span class="text-violet-200/75">Время в игре</span>
-                            <span class="font-bold text-white">${hours} ч</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
-                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">Мобы</span>
-                                <span class="text-sm font-bold text-white mt-0.5">${mobKills}</span>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
-                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">PvP</span>
-                                <span class="text-sm font-bold text-white mt-0.5">${playerKills}</span>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
-                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">Блоки</span>
-                                <span class="text-sm font-bold text-white mt-0.5">${blocks}</span>
-                            </div>
-                            <div class="px-3 py-2 rounded-xl bg-white/5 border border-white/5 flex flex-col">
-                                <span class="text-[10px] uppercase tracking-wider text-violet-300/70">Смерти</span>
-                                <span class="text-sm font-bold text-white mt-0.5">${deaths}</span>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            // Навешиваем открытие модалки на каждую карточку
-            list.querySelectorAll('[data-player-index]').forEach(card => {
-                const open = () => {
-                    const idx = Number(card.getAttribute('data-player-index'));
-                    const p = window.__currentPlayers?.[idx];
-                    if (p) openPlayerModal(p, idx + 1);
-                };
-                card.addEventListener('click', open);
-                card.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        open();
-                    }
-                });
-            });
-        }
-
-        function openPlayerModal(player, rank) {
-            const modal = document.getElementById('player-modal');
-            const content = document.getElementById('player-modal-content');
-            if (!modal || !content) return;
-
-            const name = String(player.name || 'Player');
-            const color = stringToColor(name);
-            const hours = Number(player.playtimeHours ?? 0).toFixed(2);
-            const mobKills = Number(player.mobKills ?? 0).toLocaleString('ru-RU');
-            const playerKills = Number(player.playerKills ?? 0);
-            const deaths = Number(player.deaths ?? 0);
-            const blocks = Number(player.blocksMined ?? 0).toLocaleString('ru-RU');
-            const kd = deaths > 0 ? (playerKills / deaths).toFixed(2) : playerKills.toFixed(2);
-
-            content.innerHTML = `
-                <div class="flex items-center gap-4 pr-6">
-                    ${createPlayerHead(name, color, 'w-16 h-16')}
-                    <div class="min-w-0">
-                        <div class="text-xs font-semibold text-violet-300/80 uppercase tracking-wider">Место #${rank}</div>
-                        <h3 class="text-xl font-extrabold text-white truncate">${escapeHtml(name)}</h3>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 pt-1">
-                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
-                        <div class="text-xs text-violet-300/75">Время в игре</div>
-                        <div class="text-lg font-bold text-white mt-0.5">${hours} ч</div>
-                    </div>
-                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
-                        <div class="text-xs text-violet-300/75">K/D (PvP)</div>
-                        <div class="text-lg font-bold text-white mt-0.5">${kd}</div>
-                    </div>
-                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
-                        <div class="text-xs text-violet-300/75">Убито мобов</div>
-                        <div class="text-lg font-bold text-white mt-0.5">${mobKills}</div>
-                    </div>
-                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
-                        <div class="text-xs text-violet-300/75">Убито игроков</div>
-                        <div class="text-lg font-bold text-white mt-0.5">${playerKills.toLocaleString('ru-RU')}</div>
-                    </div>
-                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
-                        <div class="text-xs text-violet-300/75">Добыто блоков</div>
-                        <div class="text-lg font-bold text-white mt-0.5">${blocks}</div>
-                    </div>
-                    <div class="rounded-xl bg-black/40 border border-violet-400/20 p-3">
-                        <div class="text-xs text-violet-300/75">Смертей</div>
-                        <div class="text-lg font-bold text-white mt-0.5">${deaths.toLocaleString('ru-RU')}</div>
-                    </div>
-                </div>
-            `;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-            try {
-                const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                return await res.json();
-            } finally {
-                clearTimeout(timer);
-            }
+                .replace(/"/g, '&quot;');
         }
 
         async function loadStats() {
+            const badge = document.getElementById('status-badge');
+            const updatedAt = document.getElementById('updated-at');
+            const tbody = document.getElementById('players-tbody');
+
             try {
-                const bustUrl = `./stats.json?t=${Date.now()}`;
-                const localData = await fetchJsonWithTimeout(bustUrl, 3000);
-                if (localData && Array.isArray(localData.players)) {
-                    state.data = localData;
-                    state.sourceLabel = 'stats.json';
-                    state.isLive = true;
-                    renderHeader();
-                    renderPlayers();
+                const res = await fetch(`./stats.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                badge.textContent = `Онлайн: ${data.online ?? 0} / ${data.maxPlayers ?? 20}`;
+
+                if (data.updatedAt) {
+                    const dt = new Date(data.updatedAt * 1000);
+                    updatedAt.textContent = `Обновлено: ${dt.toLocaleTimeString('ru-RU')}`;
+                } else {
+                    updatedAt.textContent = '';
+                }
+
+                // Радар Яйца Дракона
+                const eggCard = document.getElementById('dragon-egg-card');
+                if (data.dragonEgg && typeof data.dragonEgg.x === 'number') {
+                    const egg = data.dragonEgg;
+                    eggCard.classList.remove('hidden');
+                    document.getElementById('egg-coords').textContent = `X: ${egg.x} | Y: ${egg.y} | Z: ${egg.z}`;
+                    document.getElementById('egg-dim').textContent = formatDimension(egg.dimension);
+                    const holderText = egg.lastHolder ? `Владелец: ${egg.lastHolder}` : 'Владелец неизвестен';
+                    const stateText = egg.inInventory ? 'В инвентаре' : 'В мире';
+                    document.getElementById('egg-meta').textContent = `${stateText} • ${holderText}`;
+                } else {
+                    eggCard.classList.add('hidden');
+                }
+
+                // Игроки
+                const players = Array.isArray(data.players) ? data.players : [];
+                if (players.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-violet-300/70">Пока нет данных об игроках.</td></tr>`;
                     return;
                 }
-            } catch {
-                // Файл stats.json может отсутствовать — это нормально для демо-режима
-            }
 
-            state.data = DEMO_DATA;
-            state.sourceLabel = 'Демо-данные';
-            state.isLive = false;
-            renderHeader();
-            renderPlayers();
+                tbody.innerHTML = players.map((p) => {
+                    const safeName = escapeHtml(p.name);
+                    const avatarUrl = `./avatars/${encodeURIComponent(String(p.name || '').toLowerCase())}.png`;
+                    const dotClass = p.online ? 'bg-emerald-400' : 'bg-zinc-500';
+                    return `
+                        <tr class="hover:bg-violet-500/10 transition">
+                            <td class="py-3 px-2">
+                                <div class="flex items-center gap-2.5">
+                                    <img src="${avatarUrl}" onerror="this.style.display='none'" alt="${safeName}" class="w-7 h-7 rounded-md bg-black/40 border border-violet-400/20">
+                                    <span class="w-2 h-2 rounded-full ${dotClass}" title="${p.online ? 'Онлайн' : 'Офлайн'}"></span>
+                                    <span class="font-semibold text-white">${safeName}</span>
+                                </div>
+                            </td>
+                            <td class="py-3 px-2 text-right font-medium text-violet-100">${Number(p.playtimeHours ?? 0).toFixed(1)}</td>
+                            <td class="py-3 px-2 text-right text-fuchsia-300 font-semibold">${p.playerKills ?? 0}</td>
+                            <td class="py-3 px-2 text-right text-violet-200">${p.mobKills ?? 0}</td>
+                            <td class="py-3 px-2 text-right text-rose-300">${p.deaths ?? 0}</td>
+                            <td class="py-3 px-2 text-right text-violet-200">${Number(p.blocksMined ?? 0).toLocaleString('ru-RU')}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Ошибка загрузки stats.json:', err);
+                badge.textContent = 'Статистика временно недоступна';
+            }
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            async function copyToClipboard(text, label) {
-                try {
-                    const tempInput = document.createElement('textarea');
-                    tempInput.value = text;
-                    document.body.appendChild(tempInput);
-                    tempInput.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(tempInput);
-                    showToast(`${label} скопирован: ${text}`);
-                } catch {
-                    showToast('Не удалось скопировать');
-                }
-            }
-
-            const copyIpBtn = document.getElementById('copy-ip-btn');
-            if (copyIpBtn) {
-                copyIpBtn.addEventListener('click', () => {
-                    const ip = document.getElementById('server-ip-text')?.textContent?.trim() || '26.132.161.42';
-                    copyToClipboard(ip, 'IP');
-                });
-            }
-
-            document.querySelectorAll('[data-copy]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const value = btn.getAttribute('data-copy') || '';
-                    const label = btn.getAttribute('data-copy-label') || 'Текст';
-                    copyToClipboard(value, label);
-                });
-            });
-
-            const sortSelect = document.getElementById('sort-select');
-            const sortDirBtn = document.getElementById('sort-dir-btn');
-            const searchInput = document.getElementById('search-input');
-            const refreshBtn = document.getElementById('refresh-btn');
-
-            sortSelect?.addEventListener('change', (e) => {
-                state.sortBy = e.target.value;
-                renderPlayers();
-            });
-
-            sortDirBtn?.addEventListener('click', () => {
-                state.sortDesc = !state.sortDesc;
-                sortDirBtn.textContent = state.sortDesc ? '↓' : '↑';
-                renderPlayers();
-            });
-
-            searchInput?.addEventListener('input', (e) => {
-                state.search = e.target.value;
-                renderPlayers();
-            });
-
-            refreshBtn?.addEventListener('click', () => {
-                loadStats();
-            });
-
-            const playerModal = document.getElementById('player-modal');
-            const closePlayerModal = document.getElementById('close-player-modal');
-            closePlayerModal?.addEventListener('click', () => {
-                playerModal?.classList.add('hidden');
-                playerModal?.classList.remove('flex');
-            });
-            playerModal?.addEventListener('click', (e) => {
-                if (e.target === playerModal) {
-                    playerModal.classList.add('hidden');
-                    playerModal.classList.remove('flex');
-                }
-            });
-
-            // Загружаем статистику при открытии страницы
-            loadStats();
-
-            // Анимированные фиолетовые молнии + плавающие частицы на фоне
-            const canvas = document.getElementById('lightning-canvas');
-            if (canvas) {
-                const ctx = canvas.getContext('2d');
-                let w = 0, h = 0;
-                const bolts = [];
-                const particles = [];
-
-                function resizeCanvas() {
-                    w = canvas.width = window.innerWidth;
-                    h = canvas.height = window.innerHeight;
-                }
-                resizeCanvas();
-                window.addEventListener('resize', resizeCanvas);
-
-                const particleCount = 48;
-                for (let i = 0; i < particleCount; i++) {
-                    particles.push({
-                        x: Math.random() * w,
-                        y: Math.random() * h,
-                        r: 1 + Math.random() * 2.2,
-                        vy: 0.25 + Math.random() * 0.55,
-                        vx: (Math.random() - 0.5) * 0.35,
-                        alpha: 0.2 + Math.random() * 0.55,
-                        pulse: Math.random() * Math.PI * 2
-                    });
-                }
-
-                function createBolt(startX, startY, endY, depth = 0) {
-                    const points = [{ x: startX, y: startY }];
-                    let x = startX;
-                    let y = startY;
-                    const steps = depth === 0 ? 18 : 8;
-                    const dy = (endY - startY) / steps;
-
-                    for (let i = 0; i < steps; i++) {
-                        x += (Math.random() - 0.5) * (depth === 0 ? 70 : 35);
-                        y += dy + (Math.random() - 0.3) * 12;
-                        points.push({ x, y });
-                        if (depth === 0 && Math.random() < 0.25 && i > 2 && i < steps - 3) {
-                            createBolt(x, y, y + 120 + Math.random() * 140, 1);
-                        }
-                    }
-
-                    bolts.push({
-                        points,
-                        alpha: depth === 0 ? 0.9 : 0.6,
-                        width: depth === 0 ? 2.2 : 1.2,
-                        decay: depth === 0 ? 0.032 : 0.045
-                    });
-                }
-
-                let nextFlash = 60;
-                function animateLightning() {
-                    ctx.clearRect(0, 0, w, h);
-
-                    // Плавающие фиолетовые искры
-                    for (let i = 0; i < particles.length; i++) {
-                        const p = particles[i];
-                        p.y -= p.vy;
-                        p.x += p.vx;
-                        p.pulse += 0.03;
-                        if (p.y < -10) {
-                            p.y = h + 10;
-                            p.x = Math.random() * w;
-                        }
-                        if (p.x < -10) p.x = w + 10;
-                        if (p.x > w + 10) p.x = -10;
-
-                        const a = p.alpha * (0.65 + 0.35 * Math.sin(p.pulse));
-                        ctx.beginPath();
-                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(196, 181, 253, ${a.toFixed(3)})`;
-                        ctx.fill();
-                    }
-
-                    nextFlash--;
-                    if (nextFlash <= 0) {
-                        const sx = Math.random() * w;
-                        createBolt(sx, 0, h * (0.45 + Math.random() * 0.4), 0);
-                        nextFlash = 140 + Math.floor(Math.random() * 220);
-                    }
-
-                    for (let i = bolts.length - 1; i >= 0; i--) {
-                        const b = bolts[i];
-                        ctx.save();
-                        ctx.beginPath();
-                        b.points.forEach((pt, idx) => {
-                            if (idx === 0) ctx.moveTo(pt.x, pt.y);
-                            else ctx.lineTo(pt.x, pt.y);
-                        });
-                        ctx.strokeStyle = `rgba(192, 132, 252, ${b.alpha})`;
-                        ctx.lineWidth = b.width;
-                        ctx.shadowColor = '#a855f7';
-                        ctx.shadowBlur = 18;
-                        ctx.stroke();
-
-                        ctx.strokeStyle = `rgba(245, 243, 255, ${b.alpha * 0.85})`;
-                        ctx.lineWidth = Math.max(0.7, b.width * 0.45);
-                        ctx.shadowBlur = 0;
-                        ctx.stroke();
-                        ctx.restore();
-
-                        b.alpha -= b.decay;
-                        if (b.alpha <= 0) bolts.splice(i, 1);
-                    }
-
-                    requestAnimationFrame(animateLightning);
-                }
-
-                animateLightning();
-            }
-        });
+        loadStats();
+        setInterval(loadStats, 30000);
     </script>
 </body>
 </html>
