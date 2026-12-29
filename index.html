@@ -285,7 +285,7 @@
                 <img id="modal-avatar" src="" alt="" class="w-14 h-14 rounded-xl bg-black/40 border border-violet-400/30">
                 <div>
                     <h3 id="modal-name" class="text-xl font-black text-white">Игрок</h3>
-                    <p id="modal-status" class="text-xs font-semibold mt-0.5 text-emerald-400">Онлайн</p>
+                    <p id="modal-status" class="text-xs font-semibold mt-0.5 text-violet-300/75">Игрок сервера</p>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3 text-sm">
@@ -354,8 +354,8 @@
             document.getElementById('modal-avatar').src = avatarUrl;
             document.getElementById('modal-name').textContent = p.name || 'Игрок';
             const st = document.getElementById('modal-status');
-            st.textContent = p.online ? '● Онлайн' : '● Офлайн';
-            st.className = p.online ? 'text-xs font-semibold mt-0.5 text-emerald-400' : 'text-xs font-semibold mt-0.5 text-zinc-400';
+            st.textContent = 'Статистика профиля';
+            st.className = 'text-xs font-semibold mt-0.5 text-violet-300/75';
 
             document.getElementById('modal-playtime').textContent = `${Number(p.playtimeHours ?? 0).toFixed(1)} ч`;
             document.getElementById('modal-kills').textContent = p.playerKills ?? 0;
@@ -438,11 +438,6 @@
                 grid.innerHTML = currentPlayers.map((p, idx) => {
                     const safeName = escapeHtml(p.name);
                     const avatarUrl = `./avatars/${encodeURIComponent(String(p.name || '').toLowerCase())}.png`;
-                    const isOnline = Boolean(p.online);
-                    const dotClass = isOnline ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-zinc-500';
-                    const statusBadge = isOnline
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 shrink-0">ONLINE</span>'
-                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/5 border border-white/10 text-zinc-400 shrink-0">OFFLINE</span>';
                     const rankBadge = idx === 0
                         ? '<span class="text-[11px] font-extrabold text-amber-300" title="Лидер по времени">👑 #1</span>'
                         : `<span class="text-[11px] font-bold text-violet-300/60">#${idx + 1}</span>`;
@@ -458,7 +453,6 @@
                                 <div class="flex items-center gap-3.5 min-w-0">
                                     <div class="relative shrink-0">
                                         <img src="${avatarUrl}" onerror="this.style.display='none'" alt="${safeName}" class="w-12 h-12 rounded-xl bg-black/50 border border-violet-400/40 shadow-md shadow-violet-900/50">
-                                        <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#120726] ${dotClass}"></span>
                                     </div>
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-2">
@@ -470,7 +464,6 @@
                                         </div>
                                     </div>
                                 </div>
-                                ${statusBadge}
                             </div>
                             <div class="relative grid grid-cols-3 gap-2 text-center text-xs">
                                 <div class="rounded-xl bg-black/35 border border-fuchsia-400/20 py-2 px-1">
@@ -499,6 +492,7 @@
             } catch (err) {
                 console.error('Ошибка загрузки stats.json:', err);
                 badge.textContent = 'Статистика временно недоступна';
+                updatedAt.textContent = 'Обновлено: ошибка сети';
             }
         }
 
