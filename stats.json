@@ -1,25 +1,25 @@
 {
-  "online": 0,
+  "online": 2,
   "maxPlayers": 20,
-  "updatedAt": 1798516594,
+  "updatedAt": 1798516657,
   "players": [
     {
       "name": "KANON",
       "mobKills": 2218,
       "playerKills": 8,
       "deaths": 21,
-      "playtimeHours": 44.26,
-      "blocksMined": 42811,
-      "online": false
+      "playtimeHours": 44.27,
+      "blocksMined": 42812,
+      "online": true
     },
     {
       "name": "MaStErShOtIk",
       "mobKills": 5249,
       "playerKills": 9,
       "deaths": 12,
-      "playtimeHours": 35.07,
-      "blocksMined": 18800,
-      "online": false
+      "playtimeHours": 35.08,
+      "blocksMined": 18809,
+      "online": true
     },
     {
       "name": "DMITROSSSS",
@@ -60,11 +60,11 @@
   ],
   "dragonEgg": {
     "dimension": "overworld",
-    "x": -42617,
-    "y": 63,
-    "z": -58211,
-    "inInventory": false,
-    "lastHolder": null,
-    "updatedAt": 1798516481
+    "x": -4512,
+    "y": 116,
+    "z": -391,
+    "inInventory": true,
+    "lastHolder": "KANON",
+    "updatedAt": 1798516657
   }
 }
