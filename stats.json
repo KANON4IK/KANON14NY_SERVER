@@ -1,14 +1,14 @@
 {
   "online": 4,
   "maxPlayers": 20,
-  "updatedAt": 1798565611,
+  "updatedAt": 1798565675,
   "players": [
     {
       "name": "KANON",
-      "mobKills": 5370,
+      "mobKills": 5480,
       "playerKills": 8,
       "deaths": 22,
-      "playtimeHours": 56.78,
+      "playtimeHours": 56.8,
       "blocksMined": 49342,
       "online": true
     },
@@ -17,8 +17,8 @@
       "mobKills": 5694,
       "playerKills": 9,
       "deaths": 12,
-      "playtimeHours": 42.17,
-      "blocksMined": 19995,
+      "playtimeHours": 42.18,
+      "blocksMined": 20077,
       "online": true
     },
     {
@@ -26,8 +26,8 @@
       "mobKills": 6934,
       "playerKills": 0,
       "deaths": 45,
-      "playtimeHours": 40.01,
-      "blocksMined": 55919,
+      "playtimeHours": 40.03,
+      "blocksMined": 55922,
       "online": true
     },
     {
@@ -35,7 +35,7 @@
       "mobKills": 46614,
       "playerKills": 2,
       "deaths": 20,
-      "playtimeHours": 35.79,
+      "playtimeHours": 35.81,
       "blocksMined": 29350,
       "online": true
     },
@@ -69,11 +69,11 @@
   ],
   "dragonEgg": {
     "dimension": "the_end",
-    "x": -1,
+    "x": -2,
     "y": 1,
-    "z": -254,
+    "z": -256,
     "inInventory": true,
     "lastHolder": "KANON",
-    "updatedAt": 1798565611
+    "updatedAt": 1798565675
   }
 }
