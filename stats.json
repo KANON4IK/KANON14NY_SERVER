@@ -1,7 +1,7 @@
 {
-  "online": 0,
+  "online": 3,
   "maxPlayers": 20,
-  "updatedAt": 1798588613,
+  "updatedAt": 1798588677,
   "players": [
     {
       "name": "KANON",
@@ -10,7 +10,7 @@
       "deaths": 22,
       "playtimeHours": 62.75,
       "blocksMined": 62722,
-      "online": false
+      "online": true
     },
     {
       "name": "MaStErShOtIk",
@@ -19,7 +19,7 @@
       "deaths": 15,
       "playtimeHours": 48.27,
       "blocksMined": 26850,
-      "online": false
+      "online": true
     },
     {
       "name": "DMITROSSSS",
@@ -37,7 +37,7 @@
       "deaths": 20,
       "playtimeHours": 42.01,
       "blocksMined": 46160,
-      "online": false
+      "online": true
     },
     {
       "name": "infunch",
@@ -69,11 +69,11 @@
   ],
   "dragonEgg": {
     "dimension": "the_end",
-    "x": 16,
+    "x": 17,
     "y": 57,
-    "z": -103,
+    "z": -105,
     "inInventory": true,
     "lastHolder": "KANON",
-    "updatedAt": 1798588613
+    "updatedAt": 1798588677
   }
 }
