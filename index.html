@@ -84,6 +84,55 @@
 <body class="antialiased selection:bg-violet-500/40 selection:text-white">
     <canvas id="lightning-bg" aria-hidden="true"></canvas>
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8 relative z-10">
+        <!-- Шапка сервера -->
+        <header class="text-center space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-200 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                <span id="status-badge">Загрузка онлайна...</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-[0_0_24px_rgba(168,85,247,0.45)]">
+                KANONI4NY SERVER
+            </h1>
+            <p class="text-sm sm:text-base text-violet-200/80 max-w-xl mx-auto">
+                Уютный Minecraft SMP сервер со своими механиками, голосовым чатом и живой статистикой игроков
+            </p>
+        </header>
+
+        <!-- Подключение к серверу -->
+        <section class="glass-card rounded-2xl p-6 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-violet-300/75 font-semibold">Адрес для входа (IP)</p>
+                    <p id="server-ip" class="text-xl sm:text-2xl font-black text-white mt-0.5 select-all">
+                        26.132.161.42
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button
+                        id="copy-btn"
+                        type="button"
+                        class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-sm font-bold shadow-lg shadow-violet-900/50 transition cursor-pointer"
+                    >
+                        <span aria-hidden="true">📋</span>
+                        Скопировать IP
+                    </button>
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-amber-500/10 border border-amber-400/35 px-4 py-3 text-xs sm:text-sm text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-start sm:items-center gap-2.5">
+                    <span class="text-base shrink-0" aria-hidden="true">⚠️</span>
+                    <span>
+                        Подключиться можно <b>только через Radmin VPN</b>.
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                    <span class="px-2.5 py-1 rounded-lg bg-black/35 border border-amber-400/30 text-amber-200 select-all">
+                        Сеть: <b>26.4.1 SMP</b>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-black/35 border border-amber-400/30 text-amber-200 select-all">
+                        Пароль: <b>123123</b>
+                    </span>
                 </div>
             </div>
 
