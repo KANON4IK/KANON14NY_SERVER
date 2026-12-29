@@ -1,15 +1,15 @@
 {
   "online": 5,
   "maxPlayers": 20,
-  "updatedAt": 1798560060,
+  "updatedAt": 1798560124,
   "players": [
     {
       "name": "KANON",
-      "mobKills": 4783,
+      "mobKills": 4785,
       "playerKills": 8,
       "deaths": 22,
-      "playtimeHours": 55.46,
-      "blocksMined": 48926,
+      "playtimeHours": 55.48,
+      "blocksMined": 48927,
       "online": true
     },
     {
@@ -17,7 +17,7 @@
       "mobKills": 5615,
       "playerKills": 9,
       "deaths": 12,
-      "playtimeHours": 40.62,
+      "playtimeHours": 40.63,
       "blocksMined": 19202,
       "online": true
     },
@@ -26,8 +26,8 @@
       "mobKills": 6795,
       "playerKills": 0,
       "deaths": 45,
-      "playtimeHours": 38.46,
-      "blocksMined": 55827,
+      "playtimeHours": 38.48,
+      "blocksMined": 55845,
       "online": true
     },
     {
@@ -35,7 +35,7 @@
       "mobKills": 46603,
       "playerKills": 2,
       "deaths": 20,
-      "playtimeHours": 34.99,
+      "playtimeHours": 35.01,
       "blocksMined": 28705,
       "online": true
     },
@@ -50,11 +50,11 @@
     },
     {
       "name": "infunch",
-      "mobKills": 73,
+      "mobKills": 75,
       "playerKills": 1,
       "deaths": 5,
-      "playtimeHours": 3.72,
-      "blocksMined": 1955,
+      "playtimeHours": 3.76,
+      "blocksMined": 1957,
       "online": true
     },
     {
@@ -69,11 +69,11 @@
   ],
   "dragonEgg": {
     "dimension": "overworld",
-    "x": 57714,
+    "x": 57713,
     "y": 23,
-    "z": 94331,
+    "z": 94334,
     "inInventory": true,
     "lastHolder": "KANON",
-    "updatedAt": 1798560060
+    "updatedAt": 1798560124
   }
 }
