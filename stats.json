@@ -1,7 +1,7 @@
 {
   "online": 0,
   "maxPlayers": 20,
-  "updatedAt": 1798554606,
+  "updatedAt": 1798554673,
   "players": [
     {
       "name": "KANON",
@@ -74,6 +74,6 @@
     "z": 72,
     "inInventory": true,
     "lastHolder": "KANON",
-    "updatedAt": 1798554606
+    "updatedAt": 1798554673
   }
 }
