@@ -1,14 +1,14 @@
 {
   "online": 5,
   "maxPlayers": 20,
-  "updatedAt": 1798560124,
+  "updatedAt": 1798560189,
   "players": [
     {
       "name": "KANON",
       "mobKills": 4785,
       "playerKills": 8,
       "deaths": 22,
-      "playtimeHours": 55.48,
+      "playtimeHours": 55.5,
       "blocksMined": 48927,
       "online": true
     },
@@ -17,7 +17,7 @@
       "mobKills": 5615,
       "playerKills": 9,
       "deaths": 12,
-      "playtimeHours": 40.63,
+      "playtimeHours": 40.65,
       "blocksMined": 19202,
       "online": true
     },
@@ -26,17 +26,17 @@
       "mobKills": 6795,
       "playerKills": 0,
       "deaths": 45,
-      "playtimeHours": 38.48,
+      "playtimeHours": 38.5,
       "blocksMined": 55845,
       "online": true
     },
     {
       "name": "ma0z",
-      "mobKills": 46603,
+      "mobKills": 46605,
       "playerKills": 2,
       "deaths": 20,
-      "playtimeHours": 35.01,
-      "blocksMined": 28705,
+      "playtimeHours": 35.02,
+      "blocksMined": 28708,
       "online": true
     },
     {
@@ -53,8 +53,8 @@
       "mobKills": 75,
       "playerKills": 1,
       "deaths": 5,
-      "playtimeHours": 3.76,
-      "blocksMined": 1957,
+      "playtimeHours": 3.77,
+      "blocksMined": 1959,
       "online": true
     },
     {
@@ -68,12 +68,12 @@
     }
   ],
   "dragonEgg": {
-    "dimension": "overworld",
-    "x": 57713,
-    "y": 23,
-    "z": 94334,
+    "dimension": "the_nether",
+    "x": 6951,
+    "y": 130,
+    "z": 11463,
     "inInventory": true,
     "lastHolder": "KANON",
-    "updatedAt": 1798560124
+    "updatedAt": 1798560189
   }
 }
