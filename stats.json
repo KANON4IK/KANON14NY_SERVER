@@ -1,7 +1,7 @@
 {
-  "online": 0,
+  "online": 2,
   "maxPlayers": 20,
-  "updatedAt": 1798588934,
+  "updatedAt": 1798588998,
   "players": [
     {
       "name": "KANON",
@@ -10,7 +10,7 @@
       "deaths": 22,
       "playtimeHours": 62.83,
       "blocksMined": 62722,
-      "online": false
+      "online": true
     },
     {
       "name": "MaStErShOtIk",
@@ -19,7 +19,7 @@
       "deaths": 15,
       "playtimeHours": 48.34,
       "blocksMined": 26850,
-      "online": false
+      "online": true
     },
     {
       "name": "DMITROSSSS",
@@ -69,12 +69,12 @@
   ],
   "dragonEgg": {
     "dimension": "the_end",
-    "x": 17,
+    "x": 13,
     "y": 57,
-    "z": -106,
+    "z": -108,
     "inInventory": false,
     "lastHolder": null,
-    "updatedAt": 1798588868,
-    "_lastLogLine": "[02:58:31] [Server thread/INFO]: [NoEggEnderChest] [DRAGON_EGG] state=unknown world=world_the_end x=17 y=57 z=-106 holder=null reason=inventory_click_left_inventory"
+    "updatedAt": 1798588998,
+    "_lastLogLine": "[03:03:04] [Server thread/INFO]: [NoEggEnderChest] [DRAGON_EGG] state=container world=world_the_end x=13 y=57 z=-108 holder=null reason=inventory_close_container"
   }
 }
