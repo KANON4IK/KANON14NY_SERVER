@@ -1,15 +1,15 @@
 {
   "online": 2,
   "maxPlayers": 20,
-  "updatedAt": 1798588998,
+  "updatedAt": 1798589067,
   "players": [
     {
       "name": "KANON",
       "mobKills": 5937,
       "playerKills": 8,
       "deaths": 22,
-      "playtimeHours": 62.83,
-      "blocksMined": 62722,
+      "playtimeHours": 62.87,
+      "blocksMined": 62724,
       "online": true
     },
     {
@@ -17,8 +17,8 @@
       "mobKills": 6656,
       "playerKills": 10,
       "deaths": 15,
-      "playtimeHours": 48.34,
-      "blocksMined": 26850,
+      "playtimeHours": 48.37,
+      "blocksMined": 26855,
       "online": true
     },
     {
@@ -66,15 +66,5 @@
       "blocksMined": 789,
       "online": false
     }
-  ],
-  "dragonEgg": {
-    "dimension": "the_end",
-    "x": 13,
-    "y": 57,
-    "z": -108,
-    "inInventory": false,
-    "lastHolder": null,
-    "updatedAt": 1798588998,
-    "_lastLogLine": "[03:03:04] [Server thread/INFO]: [NoEggEnderChest] [DRAGON_EGG] state=container world=world_the_end x=13 y=57 z=-108 holder=null reason=inventory_close_container"
-  }
+  ]
 }
