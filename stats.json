@@ -1,15 +1,15 @@
 {
-  "online": 1,
+  "online": 2,
   "maxPlayers": 20,
-  "updatedAt": 1798757946,
+  "updatedAt": 1798758010,
   "players": [
     {
       "name": "KANON",
       "mobKills": 9237,
       "playerKills": 12,
       "deaths": 22,
-      "playtimeHours": 86.92,
-      "blocksMined": 83356,
+      "playtimeHours": 86.93,
+      "blocksMined": 83360,
       "online": true
     },
     {
@@ -28,7 +28,7 @@
       "deaths": 22,
       "playtimeHours": 66.93,
       "blocksMined": 62903,
-      "online": false
+      "online": true
     },
     {
       "name": "DMITROSSSS",
