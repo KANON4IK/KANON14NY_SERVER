@@ -267,6 +267,34 @@
                 </span>
             </div>
 
+            <!-- Общая статистика всего сервера -->
+            <div id="server-totals" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <div class="rounded-xl bg-black/35 border border-violet-400/20 p-3 text-center">
+                    <p class="text-[10px] uppercase tracking-wider text-violet-300/70 font-semibold">👥 Игроков</p>
+                    <p id="total-players" class="text-lg font-black text-white mt-0.5">—</p>
+                </div>
+                <div class="rounded-xl bg-black/35 border border-violet-400/20 p-3 text-center">
+                    <p class="text-[10px] uppercase tracking-wider text-violet-300/70 font-semibold">⏱️ Всего часов</p>
+                    <p id="total-playtime" class="text-lg font-black text-amber-300 mt-0.5">—</p>
+                </div>
+                <div class="rounded-xl bg-black/35 border border-fuchsia-400/20 p-3 text-center">
+                    <p class="text-[10px] uppercase tracking-wider text-violet-300/70 font-semibold">⚔️ PvP киллов</p>
+                    <p id="total-kills" class="text-lg font-black text-fuchsia-300 mt-0.5">—</p>
+                </div>
+                <div class="rounded-xl bg-black/35 border border-violet-400/20 p-3 text-center">
+                    <p class="text-[10px] uppercase tracking-wider text-violet-300/70 font-semibold">🧟 Убито мобов</p>
+                    <p id="total-mobs" class="text-lg font-black text-violet-100 mt-0.5">—</p>
+                </div>
+                <div class="rounded-xl bg-black/35 border border-rose-400/20 p-3 text-center">
+                    <p class="text-[10px] uppercase tracking-wider text-violet-300/70 font-semibold">💀 Всего смертей</p>
+                    <p id="total-deaths" class="text-lg font-black text-rose-300 mt-0.5">—</p>
+                </div>
+                <div class="rounded-xl bg-black/35 border border-emerald-400/20 p-3 text-center">
+                    <p class="text-[10px] uppercase tracking-wider text-violet-300/70 font-semibold">⛏️ Добыто блоков</p>
+                    <p id="total-blocks" class="text-lg font-black text-emerald-300 mt-0.5">—</p>
+                </div>
+            </div>
+
             <!-- Поиск по нику и сортировка по критериям -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <div class="relative flex-1">
@@ -708,6 +736,24 @@
 
                 // Кликабельные карточки игроков
                 currentPlayers = Array.isArray(data.players) ? data.players : [];
+
+                // Общая статистика всего сервера
+                const totals = currentPlayers.reduce((acc, p) => {
+                    acc.playtime += Number(p.playtimeHours ?? 0);
+                    acc.kills += Number(p.playerKills ?? 0);
+                    acc.mobs += Number(p.mobKills ?? 0);
+                    acc.deaths += Number(p.deaths ?? 0);
+                    acc.blocks += Number(p.blocksMined ?? 0);
+                    return acc;
+                }, { playtime: 0, kills: 0, mobs: 0, deaths: 0, blocks: 0 });
+
+                document.getElementById('total-players').textContent = currentPlayers.length.toLocaleString('ru-RU');
+                document.getElementById('total-playtime').textContent = `${totals.playtime.toFixed(1)} ч`;
+                document.getElementById('total-kills').textContent = totals.kills.toLocaleString('ru-RU');
+                document.getElementById('total-mobs').textContent = totals.mobs.toLocaleString('ru-RU');
+                document.getElementById('total-deaths').textContent = totals.deaths.toLocaleString('ru-RU');
+                document.getElementById('total-blocks').textContent = totals.blocks.toLocaleString('ru-RU');
+
                 renderPlayersGrid();
             } catch (err) {
                 console.error('Ошибка загрузки stats.json:', err);
