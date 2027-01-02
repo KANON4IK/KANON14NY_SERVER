@@ -1,7 +1,7 @@
 {
   "online": 3,
   "maxPlayers": 20,
-  "updatedAt": 1798856892,
+  "updatedAt": 1798856955,
   "players": [
     {
       "name": "KANON",
@@ -14,20 +14,20 @@
     },
     {
       "name": "ma0z",
-      "mobKills": 53084,
+      "mobKills": 53085,
       "playerKills": 2,
       "deaths": 28,
-      "playtimeHours": 80.89,
-      "blocksMined": 66272,
+      "playtimeHours": 80.9,
+      "blocksMined": 66274,
       "online": true
     },
     {
       "name": "MaStErShOtIk",
-      "mobKills": 8671,
+      "mobKills": 8672,
       "playerKills": 10,
       "deaths": 16,
-      "playtimeHours": 77.87,
-      "blocksMined": 55500,
+      "playtimeHours": 77.88,
+      "blocksMined": 55503,
       "online": true
     },
     {
@@ -44,7 +44,7 @@
       "mobKills": 48,
       "playerKills": 0,
       "deaths": 1,
-      "playtimeHours": 8.53,
+      "playtimeHours": 8.55,
       "blocksMined": 123,
       "online": true
     },
